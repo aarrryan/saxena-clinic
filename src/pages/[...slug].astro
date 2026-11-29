@@ -9,6 +9,9 @@ import { topics, topicByPath, childrenOf, type Topic } from '../data/topics';
 import { doctorBySlug, fullName } from '../data/doctors';
 import { medicalPageSchema } from '../lib/schema';
 import { withBase } from '../lib/paths';
+import { rich } from '../lib/rich';
+import { articles, isPublishable } from '../data/articles';
+import { isLaunch } from '../config/site';
 
 export function getStaticPaths() {
   return topics.map((t) => ({ params: { slug: t.path.replace(/^\/|\/$/g, '') }, props: { topic: t } }));
@@ -27,6 +30,8 @@ const related = t.related.map((p) => {
   const map: Record<string, string> = { '/conditions-we-treat/': 'Conditions we treat', '/patient-education/': 'Patient education', '/contact-us/': 'Contact & appointments' };
   return { href: p, label: map[p] ?? p };
 });
+/** Patient Education articles that point here (internal linking back from the condition/treatment page). */
+const reading = articles.filter((a) => (isLaunch ? isPublishable(a) : true) && a.related.includes(t.path));
 const schema = medicalPageSchema(t.h1, t.metaDescription, t.path, t.kind === 'condition' ? t.h1 : undefined);
 ---
 <Base title={t.metaTitle} description={t.metaDescription} path={t.path} crumbs={crumbs} jsonLd={[schema]}>
@@ -40,8 +45,23 @@ const schema = medicalPageSchema(t.h1, t.metaDescription, t.path, t.kind === 'co
           {s.listIntro && <p>{s.listIntro}</p>}
           {s.list && <ul>{s.list.map((li) => <li>{li}</li>)}</ul>}
           {s.paragraphs?.map((p) => <p>{p}</p>)}
+          {s.content?.map((b) => (
+            <>
+              {b.p && <p set:html={rich(b.p)} />}
+              {b.label && <p class="label" set:html={rich(b.label)} />}
+              {b.list && <ul>{b.list.map((li) => <li set:html={rich(li)} />)}</ul>}
+              {b.important && <div class="callout callout--important" role="note"><p set:html={rich(b.important)} /></div>}
+              {b.emergency && <div class="callout callout--emergency" role="alert"><p class="callout-t">{b.emergency.title}</p><p set:html={rich(b.emergency.text)} /></div>}
+            </>
+          ))}
         </section>
       ))}
+      {reading.length > 0 && (
+        <section aria-labelledby="s-reading" class="reading">
+          <h2 id="s-reading">From Patient Education</h2>
+          <ul>{reading.map((a) => <li><a href={withBase(`/patient-education/${a.slug}/`)}>{a.title}</a></li>)}</ul>
+        </section>
+      )}
       <Notes availability={t.availability} review={t.review} />
     </article>
 
@@ -133,4 +153,10 @@ const schema = medicalPageSchema(t.h1, t.metaDescription, t.path, t.kind === 'co
   .cards .tag { align-self: flex-start; }
   .related { padding-block: 8px 0; }
   .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
+  .main .label { margin-bottom: .35em; }
+  .callout { margin: 22px 0; padding: 14px 18px; border-radius: var(--r-sm); background: var(--porcelain); border-left: 3px solid var(--champagne); }
+  .callout p { margin: 0; }
+  .callout--emergency { background: #fff; border: 1px solid var(--danger); border-left-width: 4px; }
+  .callout--emergency .callout-t { font-weight: 600; color: var(--danger); margin-bottom: 4px; }
+  .reading ul { padding-left: 1.1em; }
 </style>
