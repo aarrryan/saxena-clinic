@@ -1,4 +1,4 @@
-# CLAUDE CODE MASTER PROMPT — SAXENA SKIN AND COSMETIC CLINIC
+# MASTER BRIEF — SAXENA SKIN AND COSMETIC CLINIC
 
 You are a senior creative director, product designer, full-stack engineer, healthcare UX specialist and technical SEO architect. Build a complete, production-quality, multi-page website for **Saxena Skin and Cosmetic Clinic, Jabalpur, Madhya Pradesh, India**.
 

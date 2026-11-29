@@ -2,7 +2,7 @@ import type { Status } from '../config/site';
 
 /**
  * Consultant profiles. Every statement here traces to the client brief (reference-assets/Pasted text.txt,
- * Pasted markdown.md, CLAUDE_CODE_MASTER_PROMPT.md). Nothing is invented.
+ * Pasted markdown.md, MASTER-BRIEF.md). Nothing is invented.
  *
  * `qualifications` and `experienceNote` are stored but only rendered when status === 'confirmed'.
  * `heldAreas` are described in the brief but depend on equipment or techniques the clinic has not yet confirmed;
