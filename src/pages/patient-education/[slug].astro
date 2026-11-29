@@ -3,12 +3,13 @@ import Base from '../../layouts/Base.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import CTABand from '../../components/CTABand.astro';
 import { articles, isPublishable, type Article } from '../../data/articles';
+import { doctorBySlug, fullName } from '../../data/doctors';
 import { topicByPath } from '../../data/topics';
 import { site } from '../../config/site';
 import { orgRef } from '../../lib/schema';
 import { withBase } from '../../lib/paths';
 
-/** Launch builds only generate articles that are fully approved (author, reviewer, dates, references). */
+/** Launch builds generate only published articles (marked published and attributed to a clinic doctor). */
 export function getStaticPaths() {
   const launch = import.meta.env.PUBLIC_SITE_MODE === 'launch';
   return articles
@@ -19,39 +20,62 @@ interface Props { a: Article }
 const { a } = Astro.props;
 const path = `/patient-education/${a.slug}/`;
 const crumbs = [{ name: 'Patient Education', path: '/patient-education/' }, { name: a.title, path }];
-const fmt = (d: string | null) => (d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
-const ld = isPublishable(a) ? [{
-  '@context': 'https://schema.org', '@type': 'MedicalWebPage', headline: a.title, description: a.metaDescription,
-  url: new URL(path, site.url).href, datePublished: a.published, dateModified: a.updated, inLanguage: 'en-IN',
-  author: { '@type': 'Person', name: a.author!.name }, reviewedBy: { '@type': 'Person', name: a.reviewer!.name },
-  lastReviewed: a.updated, publisher: orgRef(),
+const fmt = (d?: string | null) => (d ? new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+const doc = a.author ? doctorBySlug(a.author) : undefined;
+const authorName = doc ? fullName(doc) : null;
+const pageUrl = new URL(path, site.url).href;
+const ld = isPublishable(a) && doc ? [{
+  '@context': 'https://schema.org', '@type': 'MedicalWebPage', headline: a.title, name: a.title, description: a.metaDescription,
+  url: pageUrl, mainEntityOfPage: pageUrl, inLanguage: 'en-IN', articleSection: a.category,
+  author: { '@type': 'Physician', name: authorName, url: new URL(`/our-doctors/${doc.slug}/`, site.url).href },
+  ...(a.published ? { datePublished: a.published } : {}),
+  ...(a.updated ? { dateModified: a.updated, lastReviewed: a.updated } : {}),
+  ...(a.reviewer ? { reviewedBy: { '@type': 'Person', name: a.reviewer.name } } : {}),
+  publisher: orgRef(),
 }] : [];
 const related = a.related.map((p) => ({ href: p, label: topicByPath(p)?.navLabel ?? p }));
+const refs = a.references ?? [];
 ---
-<Base title={`${a.title} | Saxena Skin and Cosmetic Clinic`} description={a.metaDescription} path={path} crumbs={crumbs} ogType="article" noindex={a.status !== 'published'} jsonLd={ld}>
+<Base title={a.metaTitle ?? `${a.title} | Saxena Skin and Cosmetic Clinic, Jabalpur`} description={a.metaDescription} path={path} crumbs={crumbs} ogType="article" noindex={!isPublishable(a)} jsonLd={ld}>
   <PageHeader eyebrow={`Patient education · ${a.category}`} title={a.title} lede={a.summary} crumbs={crumbs} seed={a.slug.length % 9} />
   <article class="container section--tight">
-    {a.status === 'draft' && <p class="draft" role="note"><strong>Draft — not published.</strong> This article is awaiting clinical review and approval by the clinic. It is visible only in preview builds and is not indexed.</p>}
-    <div class="meta small muted">
-      {a.author ? <span>Written by {a.author.name}, {a.author.credentials}</span> : <span>Author: to be confirmed</span>}
-      {a.reviewer ? <span>Clinically reviewed by {a.reviewer.name}, {a.reviewer.credentials}</span> : <span>Clinical reviewer: to be confirmed</span>}
-      {a.published && <span>Published {fmt(a.published)}</span>}
-      {a.updated && <span>Updated {fmt(a.updated)}</span>}
-    </div>
+    {(doc || a.reviewer || a.published || a.updated) && (
+      <div class="meta small muted">
+        {doc && <span>By <a href={withBase(`/our-doctors/${doc.slug}/`)}>{authorName}</a>, {doc.role}</span>}
+        {a.reviewer && <span>Clinically reviewed by {a.reviewer.name}, {a.reviewer.credentials}</span>}
+        {a.published && <span>Published {fmt(a.published)}</span>}
+        {a.updated && <span>Updated {fmt(a.updated)}</span>}
+      </div>
+    )}
     <div class="prose body">
-      {a.body.map((b) => (<>{b.heading && <h2>{b.heading}</h2>}{b.paragraphs.map((p) => <p>{p}</p>)}</>))}
-      {a.references.length > 0 && (<><h2>References</h2><ol class="refs">{a.references.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.title}</a></li>)}</ol></>)}
+      {a.body.map((b) => (
+        <>
+          {b.heading && <h2>{b.heading}</h2>}
+          {b.subheading && <h3>{b.subheading}</h3>}
+          {b.warning && <div class="callout callout--warn" role="note"><p>{b.warning}</p></div>}
+          {(b.paragraphs ?? []).map((p) => <p>{p}</p>)}
+          {b.list && (b.ordered ? <ol>{b.list.map((li) => <li>{li}</li>)}</ol> : <ul>{b.list.map((li) => <li>{li}</li>)}</ul>)}
+          {b.note && <div class="callout" role="note"><p>{b.note}</p></div>}
+        </>
+      ))}
+      {refs.length > 0 && (<><h2>References</h2><ol class="refs">{refs.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.title}</a></li>)}</ol></>)}
       <p class="small muted disc">This article is general information and does not replace a consultation with a qualified doctor.</p>
     </div>
-    <nav class="rel" aria-label="Related guides"><ul>{related.map((r) => <li><a class="link-arrow" href={withBase(r.href)}>{r.label} <span aria-hidden="true">→</span></a></li>)}</ul></nav>
+    {related.length > 0 && <nav class="rel" aria-label="Related guides"><ul>{related.map((r) => <li><a class="link-arrow" href={withBase(r.href)}>{r.label} <span aria-hidden="true">→</span></a></li>)}</ul></nav>}
+    <p class="back"><a class="link-arrow" href={withBase('/patient-education/')}>All patient education articles <span aria-hidden="true">→</span></a></p>
   </article>
   <CTABand />
 </Base>
 <style>
-  .draft { padding: 14px 18px; border-radius: var(--r-sm); border: 1px dashed var(--champagne); background: var(--porcelain); margin: 0 0 24px; font-size: .92rem; }
   .meta { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .meta a { color: var(--ink); }
   .body { max-width: 70ch; }
+  .body h3 { margin-top: 1.6em; }
+  .callout { margin: 20px 0; padding: 14px 18px; border-radius: var(--r-sm); background: var(--porcelain); border-left: 3px solid var(--champagne); }
+  .callout p { margin: 0; }
+  .callout--warn { border-left-color: var(--danger); background: #fff; font-weight: 500; }
   .refs { padding-left: 1.2em; }
   .disc { margin-top: 28px; }
   .rel ul { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
+  .back { margin-top: 28px; }
 </style>
