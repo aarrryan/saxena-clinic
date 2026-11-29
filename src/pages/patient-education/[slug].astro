@@ -37,7 +37,7 @@ const ld = isPublishable(a) && doc ? [{
 const related = a.related.map((p) => ({ href: p, label: topicByPath(p)?.navLabel ?? p }));
 const refs = a.references ?? [];
 ---
-<Base title={a.metaTitle ?? `${a.title} | Saxena Skin and Cosmetic Clinic, Jabalpur`} description={a.metaDescription} path={path} crumbs={crumbs} ogType="article" noindex={!isPublishable(a)} jsonLd={ld}>
+<Base title={a.metaTitle ?? `${a.title} | Saxena Skin and Cosmetic Clinic`} description={a.metaDescription} path={path} crumbs={crumbs} ogType="article" noindex={!isPublishable(a)} jsonLd={ld}>
   <PageHeader eyebrow={`Patient education · ${a.category}`} title={a.title} lede={a.summary} crumbs={crumbs} seed={a.slug.length % 9} />
   <article class="container section--tight">
     {(doc || a.reviewer || a.published || a.updated) && (
