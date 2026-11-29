@@ -10,7 +10,9 @@
  * no individual diagnosis. Educational content does not replace a consultation.
  */
 export type Availability = 'clinic-stated' | 'to-confirm';
-export interface Section { id: string; heading: string; paragraphs?: string[]; list?: string[]; listIntro?: string }
+/** A piece of section content in source order: a paragraph, a bold label, a list, an "Important" note or an emergency warning. */
+export interface SectionBlock { p?: string; label?: string; list?: string[]; important?: string; emergency?: { title: string; text: string } }
+export interface Section { id: string; heading: string; paragraphs?: string[]; list?: string[]; listIntro?: string; content?: SectionBlock[] }
 export interface Topic {
   path: string;
   parent?: string;
@@ -32,6 +34,8 @@ export interface Topic {
 }
 
 const pending = { status: 'pending' as const };
+
+import { dermatologyConditions } from './dermatology-conditions';
 
 export const DEKA_STATEMENT =
   'Fractional CO2 laser treatment using Italian DEKA technology, offered for selected concerns including acne scars, stretch marks and post-traumatic injury scars, following specialist assessment.';
@@ -69,6 +73,14 @@ export const topics: Topic[] = [
       { label: 'Vitiligo', path: '/dermatology/vitiligo/', availability: 'clinic-stated' },
       { label: 'Melasma & pigmentation', path: '/dermatology/melasma-pigmentation/', availability: 'clinic-stated' },
       { label: 'Eczema & dermatitis', path: '/dermatology/eczema/', availability: 'clinic-stated' },
+      { label: 'Rosacea', path: '/dermatology/rosacea/', availability: 'clinic-stated' },
+      { label: 'Urticaria (hives)', path: '/dermatology/urticaria/', availability: 'clinic-stated' },
+      { label: 'Chronic itching', path: '/dermatology/chronic-itching/', availability: 'clinic-stated' },
+      { label: 'Lichen planus', path: '/dermatology/lichen-planus/', availability: 'clinic-stated' },
+      { label: 'Skin allergies', path: '/dermatology/skin-allergies/', availability: 'clinic-stated' },
+      { label: 'Nail disorders', path: '/dermatology/nail-disorders/', availability: 'clinic-stated' },
+      { label: 'Autoimmune skin diseases', path: '/dermatology/autoimmune-skin-diseases/', availability: 'clinic-stated' },
+      { label: 'Skin infections', path: '/dermatology/skin-infections/', availability: 'clinic-stated' },
     ],
     related: ['/conditions-we-treat/', '/laser-treatments/', '/hair-clinic/'],
     review: pending,
@@ -638,6 +650,7 @@ export const topics: Topic[] = [
     related: ['/facial-aesthetics/', '/our-doctors/dr-jigisha-chhangani/'],
     review: pending,
   },
+  ...dermatologyConditions,
 ];
 
 export const topicByPath = (p: string) => topics.find((t) => t.path === p);
@@ -649,8 +662,8 @@ export const conditionGroups: { heading: string; intro: string; items: { label: 
     { label: 'Acne', path: '/dermatology/acne/' }, { label: 'Acne scars', path: '/dermatology/acne-scars/' },
     { label: 'Psoriasis', path: '/dermatology/psoriasis/' }, { label: 'Vitiligo', path: '/dermatology/vitiligo/' },
     { label: 'Melasma and pigmentation', path: '/dermatology/melasma-pigmentation/' }, { label: 'Eczema and dermatitis', path: '/dermatology/eczema/' },
-    { label: 'Rosacea' }, { label: 'Fungal, bacterial and viral skin infections' }, { label: 'Urticaria (hives)' }, { label: 'Chronic itching' },
-    { label: 'Lichen planus' }, { label: 'Skin allergies' }, { label: 'Nail disorders' }, { label: 'Autoimmune skin diseases' },
+    { label: 'Rosacea', path: '/dermatology/rosacea/' }, { label: 'Fungal, bacterial and viral skin infections', path: '/dermatology/skin-infections/' }, { label: 'Urticaria (hives)', path: '/dermatology/urticaria/' }, { label: 'Chronic itching', path: '/dermatology/chronic-itching/' },
+    { label: 'Lichen planus', path: '/dermatology/lichen-planus/' }, { label: 'Skin allergies', path: '/dermatology/skin-allergies/' }, { label: 'Nail disorders', path: '/dermatology/nail-disorders/' }, { label: 'Autoimmune skin diseases', path: '/dermatology/autoimmune-skin-diseases/' },
   ] },
   { heading: 'Hair and scalp', intro: 'Evaluated in our Hair Clinic.', items: [
     { label: 'Male and female pattern hair loss', path: '/hair-clinic/hair-loss/' }, { label: 'Alopecia areata', path: '/hair-clinic/hair-loss/' },

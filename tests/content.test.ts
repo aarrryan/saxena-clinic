@@ -28,11 +28,30 @@ describe('content safety rules', () => {
     for (const t of topics) for (const s of t.services ?? []) if (/pico|q-switched|tattoo|botox|filler|booster|vaginal/i.test(s.label)) expect(s.availability, s.label).toBe('to-confirm');
     expect(allText(topics)).not.toContain('fue');
   });
-  it('only publishes articles with named author, reviewer, dates and references', () => {
-    expect(articles.filter(isPublishable)).toHaveLength(0);
-    for (const a of articles) expect(a.author === null && a.reviewer === null).toBe(true);
+  it('publishes exactly the seven clinic-supplied articles, each by its assigned doctor, with nothing invented', () => {
+    const assigned: Record<string, string> = {
+      'can-vitiligo-be-treated': 'dr-rajeev-saxena', 'is-laser-hair-reduction-permanent': 'dr-akshay-saxena',
+      'hair-transplant-results-timeline': 'dr-nischay-saxena', 'what-is-vaginal-rejuvenation': 'dr-amita-saxena',
+      'what-is-vaginal-botox': 'dr-amita-saxena', 'what-is-cranio-maxillofacial-surgery': 'dr-jigisha-chhangani',
+      'what-is-facial-asymmetry': 'dr-jigisha-chhangani',
+    };
+    const published = articles.filter(isPublishable);
+    expect(Object.fromEntries(published.map((a) => [a.slug, a.author]))).toEqual(assigned);
+    for (const a of articles) {
+      expect(a.reviewer ?? null, `${a.slug}: no reviewer invented`).toBeNull();
+      expect(a.published ?? null, `${a.slug}: no publication date invented`).toBeNull();
+      expect(a.references ?? [], `${a.slug}: no references invented`).toEqual([]);
+      if (a.status === 'draft') expect(a.author).toBeNull();
+    }
+    const text = allText(published);
+    for (const leaked of ['review status', 'awaiting clinical review', 'should review this information before website publication', 'speciality:']) expect(text.includes(leaked), leaked).toBe(false);
+  });
+  it('keeps every emergency warning from the conditions document', () => {
+    const emergencies = topics.flatMap((t) => t.sections.flatMap((s) => (s.content ?? []).filter((b) => b.emergency || b.important)));
+    expect(emergencies.length).toBe(7);
   });
   it('gives every topic a unique path, title and description', () => {
+    expect(topics.length).toBe(27);
     for (const key of ['path', 'metaTitle', 'metaDescription'] as const) expect(new Set(topics.map((t) => t[key])).size).toBe(topics.length);
   });
 });

@@ -51,7 +51,7 @@ const guides = topics.filter((t) => t.kind !== 'speciality');
 
   <section class="container section--tight" aria-labelledby="plan-h">
     <h2 id="plan-h" class="h">Coming next</h2>
-    <p class="muted measure">These articles are being prepared. Each will be published with a named author, a named clinical reviewer, references and review dates.</p>
+    <p class="muted measure">These articles are being prepared by the clinic’s consultants.</p>
     <div class="plan">
       {plannedTopics.map((p) => (
         <div><h3>{p.category}</h3><ul>{p.titles.map((t) => <li>{t}</li>)}</ul></div>

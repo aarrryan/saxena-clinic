@@ -8,6 +8,7 @@ import { topicByPath } from '../../data/topics';
 import { site } from '../../config/site';
 import { orgRef } from '../../lib/schema';
 import { withBase } from '../../lib/paths';
+import { rich } from '../../lib/rich';
 
 /** Launch builds generate only published articles (marked published and attributed to a clinic doctor). */
 export function getStaticPaths() {
@@ -53,9 +54,9 @@ const refs = a.references ?? [];
           {b.heading && <h2>{b.heading}</h2>}
           {b.subheading && <h3>{b.subheading}</h3>}
           {b.warning && <div class="callout callout--warn" role="note"><p>{b.warning}</p></div>}
-          {(b.paragraphs ?? []).map((p) => <p>{p}</p>)}
-          {b.list && (b.ordered ? <ol>{b.list.map((li) => <li>{li}</li>)}</ol> : <ul>{b.list.map((li) => <li>{li}</li>)}</ul>)}
-          {b.note && <div class="callout" role="note"><p>{b.note}</p></div>}
+          {(b.paragraphs ?? []).map((p) => <p set:html={rich(p)} />)}
+          {b.list && (b.ordered ? <ol>{b.list.map((li) => <li set:html={rich(li)} />)}</ol> : <ul>{b.list.map((li) => <li set:html={rich(li)} />)}</ul>)}
+          {b.note && <div class="callout" role="note"><p set:html={rich(b.note)} /></div>}
         </>
       ))}
       {refs.length > 0 && (<><h2>References</h2><ol class="refs">{refs.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.title}</a></li>)}</ol></>)}
