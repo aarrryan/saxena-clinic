@@ -74,6 +74,7 @@ const guides = topics.filter((t) => t.kind !== 'speciality');
   .chip:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
   @media (pointer: coarse) { .chip { min-height: 44px; } }
   .empty { margin-top: 8px; }
+  .filters[hidden], .cards li[hidden], .empty[hidden] { display: none; }
   .plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 28px; margin-top: 24px; }
   .plan h3 { font-size: 1rem; margin-bottom: 10px; }
   .plan ul { list-style: none; padding: 0; margin: 0; color: var(--muted); font-size: .95rem; }
