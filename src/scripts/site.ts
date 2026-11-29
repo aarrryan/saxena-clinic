@@ -294,6 +294,29 @@ document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gal) => {
   box.addEventListener('close', () => { img?.remove(); img = null; opener?.focus(); });
 });
 
+/* ---------- Patient Education category filters (listing page). Without JS every article is shown. ---------- */
+const filterBar = document.querySelector<HTMLElement>('[data-article-filters]');
+const articleList = document.querySelector<HTMLElement>('[data-article-list]');
+if (filterBar && articleList) {
+  const chips = [...filterBar.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const items = [...articleList.querySelectorAll<HTMLElement>('[data-category]')];
+  const empty = document.querySelector<HTMLElement>('[data-filter-empty]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  const apply = (key: string, fromUser: boolean) => {
+    if (!chips.some((c) => c.dataset.filter === key)) key = 'all';
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === key)));
+    let shown = 0;
+    items.forEach((li) => { const on = key === 'all' || li.dataset.category === key; li.hidden = !on; if (on) shown++; });
+    if (empty) empty.hidden = shown > 0;
+    if (status && fromUser) status.textContent = `${shown} article${shown === 1 ? '' : 's'} shown`;
+    if (fromUser) history.replaceState(null, '', key === 'all' ? location.pathname : `${location.pathname}#${key}`);
+  };
+  filterBar.hidden = false;
+  filterBar.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]'); if (b) apply(b.dataset.filter!, true); });
+  apply(location.hash.slice(1) || 'all', false);     // a shared link like /patient-education/#gynaecology opens filtered
+  addEventListener('hashchange', () => apply(location.hash.slice(1) || 'all', false));
+}
+
 /* ---------- appointment enquiry form ---------- */
 import { validateEnquiry, type EnquiryInput } from '../lib/enquiry';
 const form = document.querySelector<HTMLFormElement>('[data-enquiry]');

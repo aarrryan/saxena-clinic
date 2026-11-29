@@ -215,7 +215,7 @@ const guides = [
         <ul class="guides" role="list">
           {visibleArticles.map((a) => (
             <li><a class="card card--link" href={withBase(`/patient-education/${a.slug}/`)}>
-              <span class="tag">{a.category}{a.status === 'draft' && ' · draft'}</span>
+              <span class="tag">{a.category}</span>
               <h3>{a.title}</h3><p class="muted small">{a.summary}</p><span class="more">Read <span aria-hidden="true">→</span></span>
             </a></li>
           ))}
