@@ -24,6 +24,7 @@ export interface Doctor {
   relatedPages: string[];
   schemaSpecialty?: 'Dermatology' | 'Gynecologic';
   photo: string | null;              // approved photograph path, or null
+  photoFocus?: string;               // CSS object-position for that photo, only where the default crop misses the face
   /** Whole-profile approval by the clinic. Physician structured data is emitted only when 'confirmed'. */
   profileStatus: Status;
   metaTitle: string;
@@ -139,7 +140,7 @@ export const doctors: Doctor[] = [
     experienceNote: { value: '27+ years at Marble City Hospital; 15–20 years in cosmetic gynaecology at the clinic', source: 'Pasted markdown.md', status: 'supplied' },
     relatedPages: ['/gynaecology/', '/cosmetic-gynaecology/'],
     schemaSpecialty: 'Gynecologic',
-    photo: null,
+    photo: '/media/doctors/Dr.%20Amita%20Saxena.jpg',            // supplied portrait (filename kept exactly as supplied)
     profileStatus: 'supplied',
     metaTitle: 'Dr. Amita Saxena — Gynaecologist & Cosmetic Gynaecology, Jabalpur',
     metaDescription: 'Dr. Amita Saxena, consultant gynaecologist and cosmetic gynaecology specialist in Jabalpur: general gynaecology, menstrual and menopausal health, and cosmetic gynaecology.',
@@ -165,7 +166,8 @@ export const doctors: Doctor[] = [
     heldAreas: ['Facial contouring (scope to confirm)', 'Non-surgical facial aesthetic procedures (only where offered)'],
     qualifications: { value: 'M.D.S. — Oral & Maxillofacial Surgery', source: 'Clinic consultant signboard (name shown as “Dr. Jigisha Chhangani Saxena”)', status: 'supplied' },
     relatedPages: ['/cranio-maxillofacial-surgery/', '/facial-aesthetics/'],
-    photo: null,
+    photo: '/media/doctors/Dr.%20Jgiisha%20Chhangani.jpg',            // supplied portrait (filename kept exactly as supplied)
+    photoFocus: 'center 52%',          // full-length outdoor shot: keep her face in frame
     profileStatus: 'supplied',
     metaTitle: 'Dr. Jigisha Chhangani — Maxillofacial Surgery & Facial Aesthetics, Jabalpur',
     metaDescription: 'Dr. Jigisha Chhangani, cranio-maxillofacial surgeon and facial aesthetics specialist in Jabalpur: facial asymmetry, facial trauma and aesthetic assessment.',

@@ -89,6 +89,7 @@ const ld = d.profileStatus === 'confirmed' ? [physicianSchema(d, path)] : [];
             <img
               class="doctor-photo"
               src={withBase(d.photo)}
+              style={d.photoFocus ? `object-position:${d.photoFocus}` : undefined}
               alt={`Portrait of ${fullName(d)}`}
               loading="eager"
               decoding="async"
