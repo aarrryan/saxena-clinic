@@ -19,6 +19,7 @@ const H = headingLevel;
       <img
         class="doctor-photo"
         src={withBase(d.photo)}
+        style={d.photoFocus ? `object-position:${d.photoFocus}` : undefined}
         alt={fullName(d)}
         loading="lazy"
         decoding="async"

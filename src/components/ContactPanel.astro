@@ -1,5 +1,6 @@
 ---
 import { site, canShow, canLink, mapsDirectionsUrl } from '../config/site';
+import { withBase } from '../lib/paths';
 interface Props { headingLevel?: 'h2' | 'h3' }
 const { headingLevel = 'h2' } = Astro.props;
 const H = headingLevel;
@@ -9,8 +10,8 @@ const whatsapp = canLink(site.whatsapp) ? (site.whatsapp.value as string) : null
 const email = canShow(site.email) ? site.email.value : null;
 const hours = canShow(site.hours) ? site.hours.value : null;
 const directions = mapsDirectionsUrl();
-const mapQuery = addr ? `${site.name}, ${addr.streetAddress}, ${addr.addressLocality} ${addr.postalCode}` : null;
-const mapEmbed = mapQuery ? `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed` : null;
+/** Supplied illustrated locator map (static image, filename kept as supplied). Replaces the former Google Maps embed. */
+const mapImg = withBase('/media/Saxena%20Clinic%20Jabalpur%20Map(1).png');
 ---
 <div class="contact">
   <div class="details">
@@ -40,14 +41,10 @@ const mapEmbed = mapQuery ? `https://www.google.com/maps?q=${encodeURIComponent(
     {directions && <a class="btn btn--ghost" href={directions} rel="noopener" target="_blank">Get directions <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (opens Google Maps in a new tab)</span></a>}
     </div>
   </div>
-  {mapEmbed && (
-    <div class="map" data-embed-wrap>
-      <div class="map-cover">
-        <p>The map is provided by Google. Loading it shares your IP address with Google.</p>
-        <button type="button" class="btn" data-embed={mapEmbed} data-title="Map showing the location of Saxena Skin and Cosmetic Clinic, Jabalpur">Show map</button>
-      </div>
-    </div>
-  )}
+  <figure class="map">
+    <img src={mapImg} width="1536" height="1024" loading="lazy" decoding="async"
+         alt="Illustrated 3D map of Jabalpur highlighting Saxena Skin and Cosmetic Clinic near Bhavartal Garden." />
+  </figure>
 </div>
 <style>
   .contact { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(20px, 3vw, 40px); align-items: stretch; }
@@ -62,8 +59,7 @@ const mapEmbed = mapQuery ? `https://www.google.com/maps?q=${encodeURIComponent(
   .acts { display: flex; flex-wrap: wrap; gap: 12px; }
   dd a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
   dd a:hover { border-color: var(--ink); }
-  .map { min-height: 340px; border-radius: var(--r-md); overflow: hidden; background: linear-gradient(145deg, var(--sand-soft), var(--ivory)); border: 1px solid var(--line); display: grid; }
-  .map :global(iframe) { width: 100%; height: 100%; min-height: 340px; border: 0; }
-  .map-cover { display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
-  .map-cover p { margin: 0; max-width: 36ch; color: var(--muted); font-size: .92rem; }
+  /* whole artwork always visible: contained, never cropped or stretched */
+  .map { margin: 0; align-self: center; border-radius: var(--r-md); overflow: hidden; background: linear-gradient(145deg, var(--sand-soft), var(--ivory)); border: 1px solid var(--line); }
+  .map img { display: block; width: 100%; height: auto; aspect-ratio: 1536 / 1024; object-fit: contain; }
 </style>
