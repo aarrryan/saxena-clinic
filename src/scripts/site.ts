@@ -317,6 +317,43 @@ if (filterBar && articleList) {
   addEventListener('hashchange', () => apply(location.hash.slice(1) || 'all', false));
 }
 
+/* ---------- "Patient Experiences": load more + long reviews collapse. Without JS every review is shown in full. ---------- */
+document.querySelectorAll<HTMLElement>('[data-reviews]').forEach((sec) => {
+  const extra = sec.querySelectorAll<HTMLElement>('.rv-item[data-extra]');
+  const load = sec.querySelector<HTMLButtonElement>('[data-load]');
+  const clampAll = (scope: ParentNode) => scope.querySelectorAll<HTMLElement>('[data-clamp]').forEach((wrap) => {
+    if (wrap.dataset.ready || !wrap.offsetParent) return;               // measure only visible cards
+    wrap.dataset.ready = '1';
+    const btn = wrap.nextElementSibling as HTMLButtonElement | null;
+    const text = wrap.querySelector<HTMLElement>('.text');
+    if (!btn || !text) return;
+    wrap.classList.add('is-clamped');
+    if (text.scrollHeight - text.clientHeight < 4) { wrap.classList.remove('is-clamped'); return; }
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      const open = wrap.classList.toggle('is-clamped') === false;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Show less' : 'Read full review';
+    });
+  });
+  if (extra.length && load) {
+    sec.classList.add('is-collapsed');
+    load.hidden = false;
+    const step = Number(sec.dataset.initial) || 6;
+    const cnt = load.querySelector('.cnt');
+    load.addEventListener('click', () => {
+      const next = Array.from(extra).filter((li) => !li.classList.contains('is-shown')).slice(0, step);
+      next.forEach((li) => li.classList.add('is-shown'));
+      clampAll(sec);
+      next[0]?.querySelector<HTMLElement>('.card')?.setAttribute('tabindex', '-1');
+      next[0]?.querySelector<HTMLElement>('.card')?.focus({ preventScroll: true });
+      const left = Array.from(extra).filter((li) => !li.classList.contains('is-shown')).length;
+      if (!left) load.remove(); else if (cnt) cnt.textContent = `(${left} more)`;
+    });
+  }
+  clampAll(sec);
+});
+
 /* ---------- appointment enquiry form ---------- */
 import { validateEnquiry, type EnquiryInput } from '../lib/enquiry';
 const form = document.querySelector<HTMLFormElement>('[data-enquiry]');

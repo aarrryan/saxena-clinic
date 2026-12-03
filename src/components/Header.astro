@@ -48,7 +48,7 @@ const specActive = specialities.some((s) => isCurrent(s.href));
       <ul>
         {primaryNav.map((n) => <li><a href={withBase(n.href)} aria-current={isCurrent(n.href) && (n.href !== '/' || path === '/') ? 'page' : undefined}>{n.label}</a></li>)}
         <li><a href={withBase("/cosmetic-gynaecology/")}>Cosmetic Gynaecology</a></li>
-        <li><a href={withBase("/cranio-maxillofacial-surgery/")}>Maxillofacial Surgery</a></li>
+        <li><a href={withBase("/cranio-maxillofacial-surgery/")}>Oral &amp; Maxillofacial Surgery</a></li>
       </ul>
       <a class="btn" href={withBase("/contact-us/#enquiry")}>Request an appointment <span class="arrow" aria-hidden="true">→</span></a>
     </nav>

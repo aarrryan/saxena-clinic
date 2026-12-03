@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { topics, DEKA_STATEMENT } from '../src/data/topics';
 import { doctors } from '../src/data/doctors';
 import { articles, isPublishable } from '../src/data/articles';
+import { reviews, reviewsFor } from '../src/data/reviews';
 
 const allText = (o: unknown) => JSON.stringify(o).toLowerCase();
 
@@ -9,13 +10,41 @@ describe('content safety rules', () => {
   it('has the five consultants with correct names', () => {
     expect(doctors.map((d) => d.name)).toEqual(['Rajeev Saxena', 'Akshay Saxena', 'Nischay Saxena', 'Amita Saxena', 'Jigisha Chhangani']);
   });
-  it('attributes the 40+ years claim only to Dr. Rajeev Saxena', () => {
-    expect(doctors.filter((d) => d.experienceYears).map((d) => d.slug)).toEqual(['dr-rajeev-saxena']);
-    for (const d of doctors.filter((x) => x.slug !== 'dr-rajeev-saxena')) expect(allText(d.summary)).not.toMatch(/40\+?\s*years/);
+  it('uses exactly the supplied experience figures and qualifications (Dec 2026 brief)', () => {
+    const exp = Object.fromEntries(doctors.map((d) => [d.slug, d.credentials.experienceYears]));
+    expect(exp).toEqual({ 'dr-rajeev-saxena': 35, 'dr-akshay-saxena': 6, 'dr-nischay-saxena': 4, 'dr-amita-saxena': 25, 'dr-jigisha-chhangani': 4 });
+    expect(allText(doctors.map((d) => [d.summary, d.metaTitle, d.metaDescription, d.role]))).not.toMatch(/40\+|more than 40|four decades/);
+    expect(allText([topics, articles])).not.toMatch(/40\+|more than 40 years|four decades/);
+    const q = Object.fromEntries(doctors.map((d) => [d.slug, d.credentials.qualification]));
+    expect(q).toEqual({
+      'dr-rajeev-saxena': 'DVD', 'dr-akshay-saxena': 'Doctor of Medicine (MD in Dermatology) and MBBS', 'dr-nischay-saxena': 'Doctor of Medicine (MD)',
+      'dr-amita-saxena': 'Diploma in Gynaecology and Obstetrics (DGO)', 'dr-jigisha-chhangani': null,   // "DS" held for confirmation
+    });
+    expect(doctors.find((d) => d.slug === 'dr-akshay-saxena')!.credentials.education).toEqual([]);   // no college supplied
+    expect(doctors.find((d) => d.slug === 'dr-amita-saxena')!.role).toBe('Cosmetic Gynaecologist & Sexual Wellness Doctor');
+    expect(doctors.find((d) => d.slug === 'dr-jigisha-chhangani')!.role).toBe('Oral & Maxillofacial Surgeon');
   });
-  it('never renders held (unconfirmed) areas or unconfirmed qualifications as published copy', () => {
+  it('never renders held (unconfirmed) areas, and nothing is marked confirmed without clinic approval', () => {
     for (const d of doctors) for (const h of d.heldAreas) expect(d.focusAreas.map((f) => f.toLowerCase())).not.toContain(h.toLowerCase());
-    expect(doctors.every((d) => d.qualifications.status !== 'confirmed')).toBe(true);
+    expect(doctors.every((d) => d.credentials.status !== 'confirmed' && d.profileStatus !== 'confirmed')).toBe(true);
+  });
+  it('places supplied reviews strictly by the doctor each text names', () => {
+    expect(reviews).toHaveLength(38);
+    expect(reviewsFor('dr-amita-saxena')).toHaveLength(18);
+    expect(reviewsFor('dr-akshay-saxena').map((r) => r.name).sort()).toEqual(['Abhishek Daharwal', 'Deepshikha Paharia', 'Dhananjay Patel', 'Mohit Vishwakarma', 'Noorul Hasan', 'Prof. Dr. Ravi Mohan', 'Sachin', 'Sudesh Sahu', 'Vandana']);
+    expect(reviewsFor('dr-rajeev-saxena').map((r) => r.name).sort()).toEqual(['Deepshikha Sahu', 'Fiza Naaz', 'Pavan Agarwal', 'Prof. Dr. Ravi Mohan', 'Raghuvanshi Riya', 'Rajeev Paliya']);
+    expect(reviewsFor('dr-nischay-saxena').map((r) => r.name)).toEqual(['Sachin']);
+    expect(reviewsFor('dr-jigisha-chhangani')).toEqual([]);
+    expect(reviews.filter((r) => r.placement === 'unassigned').map((r) => r.name).sort()).toEqual(['Aman Ansari', 'Arti Saxena', 'Sanjeev']);
+    const first: Record<string, RegExp> = { 'dr-amita-saxena': /amita/i, 'dr-akshay-saxena': /akshay/i, 'dr-rajeev-saxena': /rajeev/i, 'dr-nischay-saxena': /nischay/i };
+    for (const r of reviews.filter((x) => x.placement === 'profile' && x.id !== 'akshay-04'))   // akshay-04 was assigned to Dr. Akshay by the brief itself
+      for (const s of r.doctors) expect(r.text, `${r.name} → ${s}`).toMatch(first[s]);
+    expect(reviews.some((r) => r.name === 'Raghuvanshi Riya' && r.placement === 'profile')).toBe(true);   // negative feedback kept
+    for (const r of reviews) {
+      if (r.url) expect(r.url).toMatch(/^https:\/\/(jsdl\.in\/RSL-|maps\.app\.goo\.gl\/)/);
+      expect(r.text).not.toMatch(/add these review|profile carefully|asthetic like button/i);   // no stray instructions from the PDF
+    }
+    expect(allText(reviews)).not.toMatch(/verified|★|stars?\b|rating/);
   });
   it('states the DEKA indications exactly as supplied and nowhere invents specifications', () => {
     expect(DEKA_STATEMENT).toBe('Fractional CO2 laser treatment using Italian DEKA technology, offered for selected concerns including acne scars, stretch marks and post-traumatic injury scars, following specialist assessment.');

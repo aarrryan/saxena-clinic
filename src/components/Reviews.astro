@@ -1,0 +1,123 @@
+---
+/**
+ * "Patient Experiences" — reusable review section. Shows supplied reviews exactly as written, with name, date,
+ * source and link. No ratings, no counts, no "verified" labels. Progressive enhancement: without JavaScript every
+ * review is visible; with it, the first `initial` show and "Load more reviews" reveals the rest, and long reviews
+ * collapse behind "Read full review".
+ */
+import type { Review } from '../data/reviews';
+import type { SocialLink } from '../data/doctors';
+import { doctors, fullName } from '../data/doctors';
+import SocialLinks from './SocialLinks.astro';
+
+interface Props {
+  reviews: Review[];
+  /** Profile owner — used to mark reviews that also mention another consultant. */
+  doctorSlug: string;
+  more?: SocialLink[];
+  tone?: 'neutral' | 'rose';
+  initial?: number;
+  id?: string;
+}
+
+const { reviews, doctorSlug, more = [], tone = 'neutral', initial = 6, id = 'patient-experiences' } = Astro.props;
+const owner = doctors.find((d) => d.slug === doctorSlug)!;
+const fmt = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
+const others = (r: Review) => r.doctors.filter((s) => s !== doctorSlug).map((s) => fullName(doctors.find((d) => d.slug === s)!));
+const hidden = Math.max(0, reviews.length - initial);
+const platforms = [...new Set(reviews.map((r) => r.platform))];
+const eyebrow = platforms.includes(null) ? 'Patient feedback' : `Shared on ${platforms.join(' and ')}`;
+const headId = `${id}-h`;
+---
+{reviews.length > 0 && (
+  <section class:list={['rv', `rv--${tone}`]} id={id} aria-labelledby={headId} data-reviews data-initial={initial}>
+    <header class="rv-head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 id={headId}>Patient Experiences</h2>
+      <p class="intro">Explore feedback shared by individuals about their experiences with our doctors and clinic.</p>
+    </header>
+
+    <ul class="rv-list" role="list">
+      {reviews.map((r, i) => {
+        const also = others(r);
+        return (
+          <li class="rv-item" data-extra={i >= initial ? '' : undefined}>
+            <article class="card" aria-labelledby={`${r.id}-n`}>
+              <span class="q" aria-hidden="true">“</span>
+              {also.length > 0 && <p class="tag">Also mentions {also.join(' and ')}</p>}
+              <div class="text-wrap" data-clamp>
+                <p class="text" lang={r.lang}>
+                  {r.text}{r.excerpt && <span class="ell" aria-hidden="true">…</span>}
+                </p>
+              </div>
+              <button type="button" class="more-text" hidden aria-expanded="false">Read full review</button>
+              {r.excerpt && <p class="ex">{r.url ? `Excerpt — the full review is on ${r.platform}.` : 'Excerpt from a longer review.'}</p>}
+              <footer class="meta">
+                <p class="who"><span class="name" id={`${r.id}-n`}>{r.name}</span><time datetime={r.date}>{fmt(r.date)}</time></p>
+                <p class="src">
+                  {r.url ? (
+                    <a href={r.url} target="_blank" rel="noopener noreferrer nofollow">
+                      {r.platform === 'Google' ? 'Google review' : `${r.platform} review`}<span class="sr-only"> by {r.name} (opens in a new tab)</span>
+                      <span aria-hidden="true"> ↗</span>
+                    </a>
+                  ) : (
+                    <span class="na">Source link unavailable</span>
+                  )}
+                </p>
+              </footer>
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="rv-foot">
+      {hidden > 0 && (
+        <button type="button" class="btn btn--ghost load" hidden data-load>
+          Load more reviews <span class="cnt">({hidden} more)</span>
+        </button>
+      )}
+      <SocialLinks links={more} whose={fullName(owner)} tone={tone} size="sm" label="Read more reviews" />
+    </div>
+    <p class="fine">
+      Reviews are reproduced as written by individuals on third-party websites, including spelling and language. They describe
+      personal experiences, have not been independently verified by the clinic, and are not medical advice. Results vary between individuals.
+    </p>
+  </section>
+)}
+<style>
+  .rv { --accent-ink: var(--champagne-ink); --card: var(--porcelain); --card-edge: var(--line); display: grid; gap: clamp(20px, 2.5vw, 32px); }
+  .rv--rose { --accent-ink: var(--rose-ink); --card: linear-gradient(180deg, #FFFCFB, #FBF1EF); --card-edge: rgba(158, 79, 92, .16); }
+  .rv-head { display: grid; gap: 8px; max-width: 60ch; }
+  .rv-head .eyebrow { color: var(--accent-ink); }
+  .rv-head h2 { font-size: var(--fs-h2); margin: 0; }
+  .intro { margin: 0; color: var(--ink-soft); font-size: var(--fs-lede); }
+
+  .rv-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: stretch; }
+  .rv.is-collapsed .rv-item[data-extra]:not(.is-shown) { display: none; }
+  .rv-item.is-shown { animation: rv-in .5s var(--ease) both; }
+  @keyframes rv-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .card { position: relative; display: flex; flex-direction: column; gap: 12px; height: 100%; padding: 40px 22px 20px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--card-edge); }
+  .q { position: absolute; top: 4px; right: 18px; font-size: 3rem; line-height: 1; color: var(--accent-ink); opacity: .22; font-family: Georgia, 'Times New Roman', serif; }
+  .tag { margin: 0; align-self: start; font-size: .74rem; font-weight: 600; letter-spacing: .04em; color: var(--accent-ink); background: rgba(255,255,255,.7); border: 1px solid var(--card-edge); border-radius: 999px; padding: 4px 10px; }
+  .text { margin: 0; font-size: 1rem; line-height: 1.65; color: var(--ink-soft); overflow-wrap: anywhere; }
+  .text-wrap.is-clamped .text { display: -webkit-box; -webkit-line-clamp: 7; line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  .ell { color: var(--muted); }
+  .more-text { align-self: start; background: none; border: 0; padding: 6px 0; min-height: 32px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent-ink); cursor: pointer; }
+  .ex { margin: 0; font-size: .82rem; color: var(--muted); font-style: italic; }
+  .meta { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--card-edge); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 14px; }
+  .who { margin: 0; display: grid; gap: 2px; }
+  .name { font-weight: 600; color: var(--ink); }
+  time { font-size: .84rem; color: var(--muted); }
+  .src { margin: 0; font-size: .86rem; }
+  .src a { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+  .src a:hover { border-color: var(--accent-ink); }
+  .na { color: var(--muted); }
+
+  .rv-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .load .cnt { color: var(--muted); font-weight: 400; }
+  .fine { margin: 0; max-width: 80ch; font-size: .82rem; color: var(--muted); line-height: 1.55; }
+
+  @media (prefers-reduced-motion: reduce) { .rv-item.is-shown { animation: none; } }
+</style>

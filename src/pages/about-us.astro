@@ -7,10 +7,11 @@ import FilmPlayer from '../components/FilmPlayer.astro';
 import ClinicGallery from '../components/ClinicGallery.astro';
 import ContactPanel from '../components/ContactPanel.astro';
 import CTABand from '../components/CTABand.astro';
-import { doctors } from '../data/doctors';
-import { site, canShow } from '../config/site';
+import { doctors, doctorBySlug } from '../data/doctors';
+import { canShowStatus } from '../config/site';
 const crumbs = [{ name: 'About Us', path: '/about-us/' }];
-const showYears = canShow(site.rajeevExperienceYears);
+const rajeev = doctorBySlug('dr-rajeev-saxena')!.credentials;
+const showYears = canShowStatus(rajeev.status);
 ---
 <Base title="About Us — Multidisciplinary Specialist Clinic in Jabalpur | Saxena Clinic" description="Saxena Skin and Cosmetic Clinic is a multidisciplinary specialist medical practice in Jabalpur for dermatology, hair, lasers, gynaecology and facial aesthetics." path="/about-us/" crumbs={crumbs}>
   <PageHeader eyebrow="About us" title="A multidisciplinary specialist practice in Jabalpur" crumbs={crumbs} seed={3} />
@@ -19,8 +20,8 @@ const showYears = canShow(site.rajeevExperienceYears);
     <div class="split">
       <p class="eyebrow">Who we are</p>
       <div class="prose">
-        <p class="lede">Saxena Skin and Cosmetic Clinic is a multidisciplinary specialist medical practice in Jabalpur, bringing together expertise in dermatology, clinical and cosmetic dermatology, laser treatments, hair transplantation, gynaecology, and cranio-maxillofacial surgery and facial aesthetics.</p>
-        <p>With five specialist consultants{showYears && <> and more than four decades of dermatological experience within the practice — through our senior consultant, Dr. Rajeev Saxena —</>} our aim is to provide comprehensive, personalised and evidence-based care across skin, hair, women’s health and facial aesthetics.</p>
+        <p class="lede">Saxena Skin and Cosmetic Clinic is a multidisciplinary specialist medical practice in Jabalpur, bringing together expertise in dermatology, clinical and cosmetic dermatology, laser treatments, hair transplantation, cosmetic gynaecology and sexual wellness, and oral &amp; maxillofacial surgery and facial aesthetics.</p>
+        <p>With five specialist consultants{showYears && <> and more than {rajeev.experienceYears} years of dermatological experience within the practice — through our senior consultant, Dr. Rajeev Saxena —</>} our aim is to provide comprehensive, personalised and evidence-based care across skin, hair, women’s health and facial aesthetics.</p>
       </div>
     </div>
   </section>
