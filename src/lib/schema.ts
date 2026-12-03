@@ -20,7 +20,7 @@ export function clinicSchema(): Record<string, unknown> {
     url: new URL(withBase('/'), site.url).href,
     logo: new URL(withBase('/icon-512.png'), site.url).href,
     image: new URL(withBase('/og-default.png'), site.url).href,
-    description: 'A multidisciplinary specialist medical practice in Jabalpur for dermatology, hair restoration and transplantation, laser treatments, cosmetic dermatology, gynaecology, and cranio-maxillofacial surgery and facial aesthetics.',
+    description: 'A multidisciplinary specialist medical practice in Jabalpur for dermatology, hair restoration and transplantation, laser treatments, cosmetic dermatology, cosmetic gynaecology and sexual wellness, and oral & maxillofacial surgery and facial aesthetics.',
     medicalSpecialty: ['Dermatology', 'Gynecologic'],
     areaServed: { '@type': 'City', name: 'Jabalpur' },
   };
@@ -38,8 +38,13 @@ export function clinicSchema(): Record<string, unknown> {
     o.telephone = phones[0];
   }
 
-  if (canShow(site.instagram)) {
-    o.sameAs = [site.instagram.value.url];
+  const sameAs = [
+    canShow(site.instagram) ? site.instagram.value.url : null,
+    canShow(site.facebook) ? site.facebook.value.url : null,
+  ].filter((u): u is string => !!u);
+
+  if (sameAs.length) {
+    o.sameAs = sameAs;
   }
 
   return o;
@@ -65,6 +70,16 @@ export function physicianSchema(d: Doctor, path: string): Record<string, unknown
     description: d.summary[0],
     parentOrganization: orgRef(),
   };
+
+  if (d.photo) {
+    o.image = new URL(withBase(d.photo), site.url).href;
+  }
+
+  // Public profiles that identify this doctor (not email, not writing-portfolio gigs).
+  const sameAs = d.socials.filter((s) => s.platform !== 'email').map((s) => s.url);
+  if (sameAs.length) {
+    o.sameAs = sameAs;
+  }
 
   if (d.schemaSpecialty) {
     o.medicalSpecialty = d.schemaSpecialty;

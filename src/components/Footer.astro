@@ -1,5 +1,7 @@
 ---
-import { site, canShow, isLaunch, mapsDirectionsUrl } from '../config/site';
+import { site, canShow, mapsDirectionsUrl } from '../config/site';
+import SocialLinks from './SocialLinks.astro';
+import type { SocialLink } from '../data/doctors';
 import { specialities } from '../data/nav';
 import { doctors, fullName } from '../data/doctors';
 import { withBase } from '../lib/paths';
@@ -7,8 +9,11 @@ import { withBase } from '../lib/paths';
 const year = new Date().getFullYear();
 const addr = canShow(site.address) ? site.address.value : null;
 const phones = site.phones.filter(canShow);
-const ig = canShow(site.instagram) ? site.instagram.value : null;
 const directions = mapsDirectionsUrl();
+const clinicSocials: SocialLink[] = [
+  ...(canShow(site.instagram) ? [{ platform: 'instagram' as const, label: 'Instagram', url: site.instagram.value.url }] : []),
+  ...(canShow(site.facebook) ? [{ platform: 'facebook' as const, label: 'Facebook', url: site.facebook.value.url }] : []),
+];
 ---
 
 <footer class="site-footer" id="site-footer">
@@ -20,6 +25,7 @@ const directions = mapsDirectionsUrl();
         <a class="btn btn--sand" href={withBase("/contact-us/#enquiry")}>
           Request an appointment <span class="arrow" aria-hidden="true">→</span>
         </a>
+        <div class="f-social"><SocialLinks links={clinicSocials} whose={site.name} tone="dark" size="sm" label="Follow the clinic" /></div>
       </div>
 
       <nav class="cols" id="site-footer-nav" aria-label="Footer">
@@ -61,7 +67,7 @@ const directions = mapsDirectionsUrl();
             {addr ? (
               <>
                 {addr.streetAddress},<br />
-                {addr.addressLocality}, {addr.addressRegion} {addr.postalCode}
+                {addr.addressLocality}, {addr.addressRegion} {addr.postalCode}, India
               </>
             ) : (
               <>Jabalpur, Madhya Pradesh</>
@@ -88,13 +94,6 @@ const directions = mapsDirectionsUrl();
                 </a>
               </li>
             )}
-            {ig && (
-              <li>
-                <a href={ig.url} rel="noopener me" target="_blank">
-                  Instagram<span class="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            )}
           </ul>
         </div>
       </nav>
@@ -107,12 +106,7 @@ const directions = mapsDirectionsUrl();
     </p>
 
     <div class="bottom">
-      <p>©️ {year} {site.name}, Jabalpur.</p>
-      {!isLaunch && (
-        <p class="preview">
-          Preview build — some details await clinic confirmation and this site is not indexed.
-        </p>
-      )}
+      <p>© {year} {site.name}, Jabalpur.</p>
     </div>
   </div>
 </footer>
@@ -262,7 +256,7 @@ const directions = mapsDirectionsUrl();
     margin: 0;
   }
 
-  .preview {
-    color: #CDBB97;
+  .f-social {
+    margin-top: 22px;
   }
 </style>

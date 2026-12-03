@@ -3,6 +3,7 @@ import { site, isLaunch } from '../config/site';
 import { doctors, fullName } from '../data/doctors';
 import { topics } from '../data/topics';
 import { articles, isPublishable } from '../data/articles';
+import { reviews } from '../data/reviews';
 
 /**
  * Build-time verification report, read by scripts/verify-launch.mjs and deleted from the output before deploy.
@@ -15,7 +16,7 @@ export const GET: APIRoute = () => {
   push('address', site.address);
   site.phones.forEach((p, i) => push(`phone[${i}]`, p));
   push('whatsapp', site.whatsapp); push('email', site.email); push('hours', site.hours); push('geo', site.geo);
-  push('instagram', site.instagram); push('rajeevExperienceYears', site.rajeevExperienceYears);
+  push('instagram', site.instagram); push('facebook', site.facebook); push('patientReviews', site.patientReviews);
 
   const report = {
     siteUrl: site.url,
@@ -27,7 +28,10 @@ export const GET: APIRoute = () => {
     ],
     warnings: [
       ...facts.filter((f) => f.status === 'missing').map((f) => `Site fact "${f.field}" is missing — it will not be shown.`),
-      ...doctors.filter((d) => d.qualifications.status !== 'confirmed').map((d) => `Qualifications for ${fullName(d)} are not confirmed — not shown.`),
+      ...doctors.filter((d) => d.credentials.status !== 'confirmed').map((d) => `Education and experience for ${fullName(d)} are not confirmed — not shown.`),
+      ...doctors.flatMap((d) => (d.toConfirm ?? []).map((t) => `${fullName(d)}: ${t}`)),
+      ...reviews.filter((r) => r.placement !== 'profile').map((r) => `Review by ${r.name} (${r.date}) is ${r.placement} and not shown: ${r.note ?? ''}`),
+      ...reviews.filter((r) => r.placement === 'profile' && !r.url).map((r) => `Review by ${r.name} (${r.date}) has no source link — shown as "Source link unavailable".`),
       ...doctors.map((d) => (d.photo ? null : `No approved photograph for ${fullName(d)} — monogram placeholder shown.`)).filter(Boolean),
       ...topics.filter((t) => t.availability === 'to-confirm').map((t) => `${t.path} describes a treatment whose availability is unconfirmed (shown with an "ask the clinic" note).`),
       ...articles.filter((a) => !isPublishable(a)).map((a) => `Article "${a.title}" is a draft — excluded from launch.`),

@@ -6,7 +6,7 @@ export const specialities = [
   { label: 'Gynaecology', href: '/gynaecology/', blurb: 'Women’s health at every stage' },
   { label: 'Cosmetic Gynaecology', href: '/cosmetic-gynaecology/', blurb: 'Private, medically grounded care' },
   { label: 'Facial Aesthetics', href: '/facial-aesthetics/', blurb: 'Facial harmony — surgical and non-surgical' },
-  { label: 'Maxillofacial Surgery', href: '/cranio-maxillofacial-surgery/', blurb: 'Facial asymmetry, deformity and trauma' },
+  { label: 'Oral & Maxillofacial Surgery', href: '/cranio-maxillofacial-surgery/', blurb: 'Facial asymmetry, deformity and trauma' },
 ];
 
 /** Full primary navigation (client brief order). Rendered in the mobile menu and footer. */

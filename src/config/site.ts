@@ -27,14 +27,14 @@ export const site = {
 
   address: fact(
     {
-      streetAddress: '1 Kushi Plaza, Krishna Hotel Road, Near Bhavartal Garden, Napier Town',
+      streetAddress: 'Shop No 1, Khushi Plaza, Krishna Hotel Road, Napier Town',
       addressLocality: 'Jabalpur',
       addressRegion: 'Madhya Pradesh',
       postalCode: '482002',
       addressCountry: 'IN',
     },
     'supplied',
-    'reference-assets/Pasted markdown.md — "Proper Address"',
+    'Master implementation prompt §1 and Reviews_Of_Doctors.pdf (Dec 2026) — official clinic address; replaces "1 Kushi Plaza … Near Bhavartal Garden"',
   ),
   phones: [
     fact({ display: '0761 245 0122', e164: '+917612450122' }, 'supplied', 'Pasted markdown.md — Phone number 1'),
@@ -45,12 +45,22 @@ export const site = {
   hours: fact<string>(null, 'missing', 'Not supplied'),
   geo: fact<{ lat: number; lng: number }>(null, 'missing', 'Not supplied — never derive coordinates'),
   instagram: fact(
-    { handle: 'saxena_skin_and_cosmetic', url: 'https://www.instagram.com/saxena_skin_and_cosmetic/' },
+    { handle: 'saxena_skin_and_cosmetic', url: 'https://www.instagram.com/saxena_skin_and_cosmetic?dmpr=dTVnemdmajFseDhr' },
     'supplied',
-    'Handle burned into the clinic’s own supplied reels (2ae4a4ef…, 7908c711…, e607b189…)',
+    'Master implementation prompt §1 (Dec 2026); handle also burned into the clinic’s own supplied reels',
   ),
-  /** Experience claim — client-stated, applies ONLY to Dr. Rajeev Saxena. */
-  rajeevExperienceYears: fact(40, 'supplied', 'Client brief §3A and master prompt §3'),
+  facebook: fact(
+    { url: 'https://www.facebook.com/p/Saxena-Skin-and-Cosmetic-61585582740287/' },
+    'supplied',
+    'Master implementation prompt §1 (Dec 2026)',
+  ),
+  /**
+   * Patient reviews (src/data/reviews.ts) are shown only while this fact can be shown.
+   * Before launch the clinic must confirm publication, having checked the National Medical Commission's
+   * ethical advertising and public communication guidelines (public notice dated 6 Oct 2026), which restrict
+   * the use of patient testimonials and reviews. Set to 'missing' to hide every review section at once.
+   */
+  patientReviews: fact(true, 'supplied', 'Master implementation prompt §2–§5, §9 (Dec 2026) — awaiting clinic sign-off against NMC advertising guidelines'),
 } as const;
 
 /** Preview builds are noindexed and may show 'supplied' facts. Launch builds require everything rendered to be confirmed. */
@@ -61,6 +71,8 @@ export function canShow<T>(f: Fact<T>): f is Fact<T> & { value: T } {
   if (f.value === null || f.status === 'missing') return false;
   return f.status === 'confirmed' || !isLaunch;
 }
+/** The same rule for a bare status (doctor credentials, profiles): confirmed, or supplied while in preview. */
+export const canShowStatus = (s: Status): boolean => s === 'confirmed' || (s === 'supplied' && !isLaunch);
 /**
  * WhatsApp actions only ever use a confirmed number. Phone numbers are click-to-call whenever they are shown
  * (client instruction, 22 Nov 2026); they still count as unconfirmed for the launch check until set to 'confirmed'.

@@ -18,6 +18,9 @@ interface Props {
   ogType?: 'website' | 'article' | 'profile';
   jsonLd?: Record<string, unknown>[];
   crumbs?: Crumb[];
+  /** Site-relative image path for Open Graph (e.g. a doctor's portrait). Defaults to the clinic card. */
+  ogImage?: string;
+  ogImageAlt?: string;
 }
 
 const {
@@ -28,6 +31,8 @@ const {
   ogType = 'website',
   jsonLd = [],
   crumbs,
+  ogImage: ogImagePath,
+  ogImageAlt,
 } = Astro.props;
 
 // Include the GitHub Pages repository base path in generated URLs.
@@ -37,7 +42,7 @@ const robots = !isLaunch || noindex
   ? 'noindex, nofollow'
   : 'index, follow, max-image-preview:large';
 
-const ogImage = new URL(withBase('/og-default.png'), site.url).href;
+const ogImage = new URL(withBase(ogImagePath ?? '/og-default.png'), site.url).href;
 
 // Structured data
 const ld: Record<string, unknown>[] = [...jsonLd];
@@ -92,6 +97,7 @@ import geist600 from '@fontsource/geist-sans/files/geist-sans-latin-600-normal.w
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
   <meta property="og:image" content={ogImage} />
+  {ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
   <meta property="og:locale" content="en_IN" />
 
   <meta name="twitter:card" content="summary_large_image" />

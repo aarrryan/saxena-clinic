@@ -1,6 +1,8 @@
 ---
 import { site, canShow, canLink, mapsDirectionsUrl } from '../config/site';
 import { withBase } from '../lib/paths';
+import SocialLinks from './SocialLinks.astro';
+import type { SocialLink } from '../data/doctors';
 interface Props { headingLevel?: 'h2' | 'h3' }
 const { headingLevel = 'h2' } = Astro.props;
 const H = headingLevel;
@@ -10,6 +12,10 @@ const whatsapp = canLink(site.whatsapp) ? (site.whatsapp.value as string) : null
 const email = canShow(site.email) ? site.email.value : null;
 const hours = canShow(site.hours) ? site.hours.value : null;
 const directions = mapsDirectionsUrl();
+const clinicSocials: SocialLink[] = [
+  ...(canShow(site.instagram) ? [{ platform: 'instagram' as const, label: 'Instagram', url: site.instagram.value.url }] : []),
+  ...(canShow(site.facebook) ? [{ platform: 'facebook' as const, label: 'Facebook', url: site.facebook.value.url }] : []),
+];
 /** Supplied illustrated locator map (static image, filename kept as supplied). Replaces the former Google Maps embed. */
 const mapImg = withBase('/media/Saxena%20Clinic%20Jabalpur%20Map(1).png');
 ---
@@ -20,7 +26,7 @@ const mapImg = withBase('/media/Saxena%20Clinic%20Jabalpur%20Map(1).png');
       <div>
         <dt>Address</dt>
         <dd>
-          {addr ? <address>{site.name}<br />{addr.streetAddress}<br />{addr.addressLocality}, {addr.addressRegion} {addr.postalCode}</address> : <span>Jabalpur, Madhya Pradesh</span>}
+          {addr ? <address>{site.name}<br />{addr.streetAddress}<br />{addr.addressLocality}, {addr.addressRegion} {addr.postalCode}<br />India</address> : <span>Jabalpur, Madhya Pradesh</span>}
         </dd>
       </div>
       {phones.length > 0 && (
@@ -40,10 +46,16 @@ const mapImg = withBase('/media/Saxena%20Clinic%20Jabalpur%20Map(1).png');
     {phones[0] && <a class="btn" href={`tel:${phones[0].value.e164}`}>Call the clinic <span class="sr-only">on {phones[0].value.display}</span></a>}
     {directions && <a class="btn btn--ghost" href={directions} rel="noopener" target="_blank">Get directions <span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (opens Google Maps in a new tab)</span></a>}
     </div>
+    {clinicSocials.length > 0 && (
+      <div class="follow">
+        <p class="follow-h">Follow the clinic</p>
+        <SocialLinks links={clinicSocials} whose={site.name} label="Clinic social profiles" />
+      </div>
+    )}
   </div>
   <figure class="map">
     <img src={mapImg} width="1536" height="1024" loading="lazy" decoding="async"
-         alt="Illustrated 3D map of Jabalpur highlighting Saxena Skin and Cosmetic Clinic near Bhavartal Garden." />
+         alt="Illustrated 3D map of Jabalpur showing the location of Saxena Skin and Cosmetic Clinic in Napier Town." />
   </figure>
 </div>
 <style>
@@ -57,6 +69,8 @@ const mapImg = withBase('/media/Saxena%20Clinic%20Jabalpur%20Map(1).png');
   address { font-style: normal; line-height: 1.55; }
   .line { display: block; }
   .acts { display: flex; flex-wrap: wrap; gap: 12px; }
+  .follow { display: grid; gap: 10px; }
+  .follow-h { margin: 0; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   dd a { text-decoration: none; border-bottom: 1px solid var(--line-strong); }
   dd a:hover { border-color: var(--ink); }
   /* whole artwork always visible: contained, never cropped or stretched */

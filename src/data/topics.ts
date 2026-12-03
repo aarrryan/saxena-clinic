@@ -54,8 +54,8 @@ export const topics: Topic[] = [
         'Many skin conditions look alike at first glance but have different causes and need different treatment. A dermatology consultation starts with a careful history and examination, and where needed, investigations, so that treatment is based on an accurate diagnosis rather than trial and error.',
         'Chronic conditions such as psoriasis and vitiligo are managed over time. We aim to explain each condition clearly, set realistic expectations and adjust treatment as your skin responds.',
       ] },
-      { id: 'experience', heading: 'More than four decades of dermatological experience', paragraphs: [
-        'The clinic’s dermatology practice is led by Dr. Rajeev Saxena, senior consultant dermatologist, who has more than 40 years of dermatological experience. He is joined by Dr. Akshay Saxena, whose practice combines clinical dermatology with laser dermatology.',
+      { id: 'experience', heading: 'More than 35 years of dermatological experience', paragraphs: [
+        'The clinic’s dermatology practice is led by Dr. Rajeev Saxena, senior consultant dermatologist, who has more than 35 years of dermatological experience. He is joined by Dr. Akshay Saxena, whose practice combines clinical dermatology with laser dermatology.',
       ] },
       { id: 'when', heading: 'When to see a dermatologist', listIntro: 'Consider a specialist consultation if you have:', list: [
         'A rash, patch or spot that persists, spreads or keeps returning',
@@ -577,7 +577,7 @@ export const topics: Topic[] = [
     h1: 'Cosmetic gynaecology', eyebrow: 'Speciality · Women’s health',
     metaTitle: 'Cosmetic Gynaecology in Jabalpur | Saxena Skin and Cosmetic Clinic',
     metaDescription: 'Cosmetic gynaecology consultations in Jabalpur with Dr. Amita Saxena: a medically grounded, private assessment of intimate health and aesthetic concerns.',
-    lede: 'Cosmetic gynaecology addresses concerns about the function, comfort and appearance of the intimate area. Dr. Amita Saxena, consultant gynaecologist and cosmetic gynaecology specialist, offers private consultations with a clear, medically grounded assessment.',
+    lede: 'Cosmetic gynaecology addresses concerns about the function, comfort and appearance of the intimate area. Dr. Amita Saxena, cosmetic gynaecologist and sexual wellness doctor, offers private consultations with a clear, medically grounded assessment.',
     availability: 'clinic-stated', doctors: ['dr-amita-saxena'],
     sections: [
       { id: 'assessment', heading: 'Assessment comes first', paragraphs: [
@@ -602,8 +602,8 @@ export const topics: Topic[] = [
     path: '/facial-aesthetics/', kind: 'speciality', navLabel: 'Facial Aesthetics',
     h1: 'Facial aesthetics', eyebrow: 'Speciality · Face',
     metaTitle: 'Facial Aesthetics in Jabalpur — Surgical & Non-Surgical | Saxena Clinic',
-    metaDescription: 'Facial aesthetic assessment in Jabalpur with Dr. Jigisha Chhangani, cranio-maxillofacial surgeon: facial harmony, asymmetry, and surgical versus non-surgical options.',
-    lede: 'Facial aesthetics looks at the face as a whole — its structure, proportions and balance. Led by Dr. Jigisha Chhangani, a cranio-maxillofacial surgeon, our approach begins with understanding the underlying facial framework before discussing any treatment.',
+    metaDescription: 'Facial aesthetic assessment in Jabalpur with Dr. Jigisha Chhangani, oral & maxillofacial surgeon: facial harmony, asymmetry, and surgical versus non-surgical options.',
+    lede: 'Facial aesthetics looks at the face as a whole — its structure, proportions and balance. Led by Dr. Jigisha Chhangani, an oral & maxillofacial surgeon, our approach begins with understanding the underlying facial framework before discussing any treatment.',
     availability: 'clinic-stated', doctors: ['dr-jigisha-chhangani'],
     sections: [
       { id: 'harmony', heading: 'Facial harmony and proportion', paragraphs: [
@@ -627,11 +627,11 @@ export const topics: Topic[] = [
     review: pending,
   },
   {
-    path: '/cranio-maxillofacial-surgery/', kind: 'speciality', navLabel: 'Maxillofacial Surgery',
-    h1: 'Cranio-maxillofacial surgery', eyebrow: 'Speciality · Face',
-    metaTitle: 'Maxillofacial Surgeon in Jabalpur | Saxena Skin and Cosmetic Clinic',
-    metaDescription: 'Cranio-maxillofacial consultations in Jabalpur with Dr. Jigisha Chhangani: facial deformity and asymmetry evaluation, facial trauma and reconstruction.',
-    lede: 'Cranio-maxillofacial surgery deals with the bones and soft tissues of the face, jaws and skull. Dr. Jigisha Chhangani offers consultations for facial deformities, asymmetry and the effects of facial injury.',
+    path: '/cranio-maxillofacial-surgery/', kind: 'speciality', navLabel: 'Oral & Maxillofacial Surgery',
+    h1: 'Oral & maxillofacial surgery', eyebrow: 'Speciality · Face',
+    metaTitle: 'Oral & Maxillofacial Surgeon in Jabalpur | Saxena Skin and Cosmetic Clinic',
+    metaDescription: 'Oral & maxillofacial surgery consultations in Jabalpur with Dr. Jigisha Chhangani: facial deformity and asymmetry evaluation, facial trauma and reconstruction.',
+    lede: 'Oral & maxillofacial surgery focuses on conditions affecting the face, jaws, mouth and facial bones. Dr. Jigisha Chhangani, oral & maxillofacial surgeon, offers consultations for facial deformities, asymmetry and the effects of facial injury.',
     availability: 'clinic-stated', doctors: ['dr-jigisha-chhangani'],
     sections: [
       { id: 'consultations', heading: 'Consultations for', list: [

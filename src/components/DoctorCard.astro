@@ -1,7 +1,7 @@
 ---
 import type { Doctor } from '../data/doctors';
 import { fullName } from '../data/doctors';
-import { site, canShow } from '../config/site';
+import { canShowStatus } from '../config/site';
 import { withBase } from '../lib/paths';
 
 interface Props {
@@ -12,8 +12,10 @@ interface Props {
 
 const { doctor: d, headingLevel = 'h3', compact = false } = Astro.props;
 const H = headingLevel;
+const c = d.credentials;
+const showCred = canShowStatus(c.status);
 ---
-<a class:list={['doc', { compact }]} href={withBase(`/our-doctors/${d.slug}/`)}>
+<a class:list={['doc', { compact, rose: d.accent === 'rose' }]} href={withBase(`/our-doctors/${d.slug}/`)}>
   <div class="portrait">
     {d.photo ? (
       <img
@@ -34,8 +36,8 @@ const H = headingLevel;
   <div class="body">
     <p class="disc">{d.discipline}</p>
     <H class="nm">{fullName(d)}</H>
-    <p class="role">{d.role}</p>
-    {d.experienceYears && canShow(site.rajeevExperienceYears) && <p class="exp"><strong>{d.experienceYears}+ years</strong> of dermatological experience</p>}
+    <p class="role">{d.role}{showCred && c.postNominals && <span class="pn">{c.postNominals}</span>}</p>
+    {showCred && <p class="exp"><strong>{c.experienceYears}+ years</strong> {c.experienceLabel.replace(/^years\s*/, '')}</p>}
     <span class="more">View profile <span aria-hidden="true">→</span></span>
   </div>
 </a>
@@ -52,6 +54,11 @@ const H = headingLevel;
   .nm { font-size: 1.3rem; margin: 2px 0 0; }
   .role { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.45; }
   .exp { margin: 6px 0 0; font-size: .92rem; color: var(--champagne-ink); }
+  .pn { display: block; margin-top: 2px; font-size: .84rem; color: var(--muted); letter-spacing: .02em; }
+  /* soft rose accent for the female consultants (owner's request) */
+  .rose .disc, .rose .exp { color: var(--rose-ink); }
+  .rose .portrait { background: linear-gradient(160deg, #FBF1EF, var(--blush)); }
+  .rose:hover { box-shadow: 0 1px 2px rgba(142,74,87,.05), 0 14px 40px -18px rgba(142,74,87,.35); }
   .more { margin-top: auto; padding-top: 14px; font-weight: 500; font-size: .92rem; }
   @media (max-width: 480px) {
     .doc { flex-direction: row; }

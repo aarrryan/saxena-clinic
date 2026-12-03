@@ -8,14 +8,16 @@ import ContactPanel from '../components/ContactPanel.astro';
 import CTABand from '../components/CTABand.astro';
 import ClinicWalkthrough from '../components/ClinicWalkthrough.astro';
 import ScrollFilm from '../components/ScrollFilm.astro';
-import { doctors } from '../data/doctors';
+import { doctors, doctorBySlug } from '../data/doctors';
 import { specialities } from '../data/nav';
 import { articles, plannedTopics, isPublishable } from '../data/articles';
-import { site, canShow, isLaunch } from '../config/site';
+import { isLaunch, canShowStatus } from '../config/site';
 import { clinicSchema, websiteSchema } from '../lib/schema';
 import { withBase } from '../lib/paths';
 
-const showYears = canShow(site.rajeevExperienceYears);
+const rajeev = doctorBySlug('dr-rajeev-saxena')!.credentials;
+const showYears = canShowStatus(rajeev.status);
+const years = rajeev.experienceYears;
 const visibleArticles = articles.filter((a) => (isLaunch ? isPublishable(a) : true)).slice(0, 3);
 const guides = [
   { label: 'Acne', href: '/dermatology/acne/', cat: 'Dermatology' },
@@ -48,7 +50,7 @@ const guides = [
         <TopoArt class="art" fluted seed={1} rings={14} cx={0.5} cy={0.48} />
         {showYears && (
           <div class="hero-badge glass">
-            <strong>40+</strong>
+            <strong>{years}+</strong>
             <span>years of dermatological experience<br /><em>Dr. Rajeev Saxena, senior consultant</em></span>
           </div>
         )}
@@ -60,7 +62,7 @@ const guides = [
   <section class="trust container" aria-label="At a glance">
     <ul>
       <li><strong>5</strong><span>specialist consultants under one roof</span></li>
-      {showYears && <li><strong>40+ yrs</strong><span>dermatological experience — Dr. Rajeev Saxena</span></li>}
+      {showYears && <li><strong>{years}+ yrs</strong><span>dermatological experience — Dr. Rajeev Saxena</span></li>}
       <li><strong>DEKA</strong><span>Italian fractional CO2 laser technology</span></li>
       <li><strong>Jabalpur</strong><span>Madhya Pradesh</span></li>
     </ul>
@@ -78,7 +80,7 @@ const guides = [
       <p class="eyebrow">The clinic</p>
       <div data-reveal>
         <h2 id="intro-h" class="intro-h">One specialist practice for skin, hair, women’s health and the face.</h2>
-        <p class="lede">Saxena Skin and Cosmetic Clinic is a multidisciplinary specialist medical practice in Jabalpur, bringing together expertise in clinical and cosmetic dermatology, laser treatments, hair transplantation, gynaecology, and cranio-maxillofacial surgery and facial aesthetics.</p>
+        <p class="lede">Saxena Skin and Cosmetic Clinic is a multidisciplinary specialist medical practice in Jabalpur, bringing together expertise in clinical and cosmetic dermatology, laser treatments, hair transplantation, cosmetic gynaecology and sexual wellness, and oral &amp; maxillofacial surgery and facial aesthetics.</p>
         <p class="muted measure">Five consultants with complementary specialities work side by side, so patients can be assessed and, where needed, referred within the same practice. Every treatment begins with a proper medical assessment.</p>
         <a class="link-arrow" href={withBase("/about-us/")}>About the clinic <span aria-hidden="true">→</span></a>
       </div>
@@ -180,14 +182,14 @@ const guides = [
     <article class="card big" data-reveal>
       <p class="eyebrow">Women’s health</p>
       <h2>Gynaecology and cosmetic gynaecology</h2>
-      <p class="muted">Private consultations with Dr. Amita Saxena for general gynaecology, menstrual health, menopause-related concerns, intimate health and cosmetic gynaecology.</p>
+      <p class="muted">Private consultations with Dr. Amita Saxena, cosmetic gynaecologist &amp; sexual wellness doctor, for general gynaecology, menstrual health, menopause-related concerns, intimate health, sexual wellness and cosmetic gynaecology.</p>
       <div class="links"><a class="link-arrow" href={withBase("/gynaecology/")}>Gynaecology <span aria-hidden="true">→</span></a><a class="link-arrow" href={withBase("/cosmetic-gynaecology/")}>Cosmetic gynaecology <span aria-hidden="true">→</span></a></div>
     </article>
     <article class="card big" data-reveal>
       <p class="eyebrow">Face</p>
-      <h2>Maxillofacial surgery and facial aesthetics</h2>
-      <p class="muted">Dr. Jigisha Chhangani, cranio-maxillofacial surgeon, assesses facial asymmetry, deformity and trauma, and advises on surgical and non-surgical facial aesthetics.</p>
-      <div class="links"><a class="link-arrow" href={withBase("/cranio-maxillofacial-surgery/")}>Maxillofacial surgery <span aria-hidden="true">→</span></a><a class="link-arrow" href={withBase("/facial-aesthetics/")}>Facial aesthetics <span aria-hidden="true">→</span></a></div>
+      <h2>Oral &amp; maxillofacial surgery and facial aesthetics</h2>
+      <p class="muted">Dr. Jigisha Chhangani, oral &amp; maxillofacial surgeon, assesses facial asymmetry, deformity and trauma, and advises on surgical and non-surgical facial aesthetics.</p>
+      <div class="links"><a class="link-arrow" href={withBase("/cranio-maxillofacial-surgery/")}>Oral &amp; maxillofacial surgery <span aria-hidden="true">→</span></a><a class="link-arrow" href={withBase("/facial-aesthetics/")}>Facial aesthetics <span aria-hidden="true">→</span></a></div>
     </article>
   </section>
 

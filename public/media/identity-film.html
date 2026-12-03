@@ -33,7 +33,7 @@ body{font-family:'Inter Tight',Helvetica,Arial,sans-serif;-webkit-font-smoothing
 </head>
 <body>
 <div id="stage"><svg id="film" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img"
- aria-label="Saxena Skin and Cosmetic Clinic. More than skin. Specialist care. 40+ years of dermatological experience, Dr. Rajeev Saxena. Five specialists: Dr. Rajeev Saxena, Senior Consultant Dermatologist; Dr. Akshay Saxena, Clinical and Laser Dermatology; Dr. Nischay Saxena, Hair Restoration and Hair Transplantation; Dr. Amita Saxena, Gynaecology and Cosmetic Gynaecology; Dr. Jigisha Chhangani, Cranio-Maxillofacial Surgery and Facial Aesthetics. Dermatology, hair restoration, laser technology, aesthetic medicine, women's health. Specialist care. Advanced expertise. Jabalpur, Madhya Pradesh."></svg></div>
+ aria-label="Saxena Skin and Cosmetic Clinic. More than skin. Specialist care. 35+ years of dermatological experience, Dr. Rajeev Saxena. Five specialists: Dr. Rajeev Saxena, Senior Consultant Dermatologist; Dr. Akshay Saxena, Clinical and Laser Dermatology; Dr. Nischay Saxena, Hair Restoration and Hair Transplantation; Dr. Amita Saxena, Cosmetic Gynaecologist and Sexual Wellness Doctor; Dr. Jigisha Chhangani, Oral and Maxillofacial Surgery and Facial Aesthetics. Dermatology, hair restoration, laser technology, aesthetic medicine, women's health. Specialist care. Advanced expertise. Jabalpur, Madhya Pradesh."></svg></div>
 <div id="hint">Click anywhere for sound</div>
 <div id="ui" role="group" aria-label="Playback controls">
  <button id="bPlay" aria-label="Pause"><svg viewBox="0 0 16 16"><path id="icoPlay" d="M5 3v10M11 3v10"/></svg></button>
@@ -294,7 +294,7 @@ function dotS2(t) {
 const contours = [0,1,2,3,4,5].map(() => el('path', {fill:'none', stroke:CH, 'stroke-width':1.25}, L2g));
 const CONT_OP = [0.95, 0.85, 0.75, 0.65, 0.55, 0.45];
 const axis = el('line', {stroke:INK, 'stroke-width':1.5}, L2g);
-const TICKX = [200, 415, 630, 845, 1060], TICKL = ['0', '10', '20', '30', '40+'];
+const TICKX = [200, 446, 691, 937, 1060], TICKL = ['0', '10', '20', '30', '35+'];
 const ticks = TICKX.map(x => el('line', {x1:x, x2:x, y1:780, stroke:INK, 'stroke-width':1.5}, L2g));
 const tickL = TICKX.map((x, i) => { const e = el('text', {x, y:812, 'text-anchor':'middle', 'font-family':MONO, 'font-size':16, 'font-weight':500, fill:GREY}, L2g); e.textContent = TICKL[i]; return e; });
 const drop = el('line', {x1:1060, x2:1060, y1:372, stroke:TEAL, 'stroke-width':1, 'stroke-dasharray':'3 5'}, L2g);
@@ -303,7 +303,7 @@ const conn = el('line', {x1:1076, y1:360, y2:360, stroke:TEAL, 'stroke-width':1.
 const T2 = [
   line(L2g, {text:'DR. RAJEEV SAXENA', x:1180, y:368, size:22, weight:600, fill:TEAL, ls:3}),
   line(L2g, {text:'SENIOR CONSULTANT DERMATOLOGIST', x:1180, y:400, size:18, weight:500, fill:GREY, ls:2.5}),
-  line(L2g, {text:'40+', x:1172, y:600, size:230, weight:800, ls:-6}),
+  line(L2g, {text:'35+', x:1172, y:600, size:230, weight:800, ls:-6}),
   line(L2g, {text:'YEARS OF DERMATOLOGICAL', x:1180, y:668, size:42}),
   line(L2g, {text:'EXPERIENCE', x:1180, y:716, size:42}),
   line(L2g, {text:'A legacy of specialist expertise.', x:1180, y:786, size:30, weight:400, fill:BODY}),
@@ -388,8 +388,8 @@ const PEOPLE = [
   ['DR. RAJEEV', 'SAXENA', 'Senior Consultant', 'Dermatologist'],
   ['DR. AKSHAY', 'SAXENA', 'Clinical &', 'Laser Dermatology'],
   ['DR. NISCHAY', 'SAXENA', 'Hair Restoration &', 'Hair Transplantation'],
-  ['DR. AMITA', 'SAXENA', 'Gynaecology &', 'Cosmetic Gynaecology'],
-  ['DR. JIGISHA', 'CHHANGANI', 'Cranio-Maxillofacial Surgery', '& Facial Aesthetics']];
+  ['DR. AMITA', 'SAXENA', 'Cosmetic Gynaecologist &', 'Sexual Wellness Doctor'],
+  ['DR. JIGISHA', 'CHHANGANI', 'Oral & Maxillofacial Surgery', '& Facial Aesthetics']];
 const MODS = PEOPLE.map((p, i) => {
   const x = XS[i];
   return {
