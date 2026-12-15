@@ -18,6 +18,8 @@ interface Props {
   ogType?: 'website' | 'article' | 'profile';
   jsonLd?: Record<string, unknown>[];
   crumbs?: Crumb[];
+  /** Homepage only: the editorial header bar. Every other page keeps the default. */
+  headerVariant?: 'default' | 'editorial';
   /** Site-relative image path for Open Graph (e.g. a doctor's portrait). Defaults to the clinic card. */
   ogImage?: string;
   ogImageAlt?: string;
@@ -31,6 +33,7 @@ const {
   ogType = 'website',
   jsonLd = [],
   crumbs,
+  headerVariant = 'default',
   ogImage: ogImagePath,
   ogImageAlt,
 } = Astro.props;
@@ -144,12 +147,13 @@ import geist600 from '@fontsource/geist-sans/files/geist-sans-latin-600-normal.w
       </script>
     </>
   )}
+  <slot name="head" />
 </head>
 
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <Header path={path} />
+  <Header path={path} variant={headerVariant} />
 
   <main id="main" tabindex="-1">
     <slot />

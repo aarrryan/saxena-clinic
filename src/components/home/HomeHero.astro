@@ -1,0 +1,152 @@
+---
+/**
+ * Homepage hero — centred editorial introduction above three arched image frames:
+ *   01 The Clinic       — treatment room photographed at the clinic (July 2026, no people)
+ *   02 Our Specialists  — the five consultants' approved portraits, shown one after another (pausable)
+ *   03 Advanced Care    — the clinic's DEKA fractional CO2 laser unit
+ * Entrance and hover motion are CSS only and switch off with prefers-reduced-motion. The portrait sequence is
+ * driven by src/scripts/site.ts ([data-arch-cycle]); without JavaScript the first portrait simply stays.
+ */
+import { Picture } from 'astro:assets';
+import { withBase } from '../../lib/paths';
+import { doctors, fullName } from '../../data/doctors';
+import treatmentRoom2 from '../../assets/clinic/treatment-room-2.jpg';
+import dekaUnit from '../../assets/clinic/deka-co2-unit.jpg';
+
+/** Where each portrait's face sits in a tall arch. */
+const focus: Record<string, string> = {
+  'dr-rajeev-saxena': 'center 28%',
+  'dr-akshay-saxena': 'center 38%',
+  'dr-nischay-saxena': 'center 26%',
+  'dr-amita-saxena': 'center 14%',
+  'dr-jigisha-chhangani': 'center 46%',
+};
+const portraits = doctors.filter((d) => d.photo);
+const sizes = '(min-width: 1100px) 31vw, (min-width: 700px) 32vw, 78vw';
+---
+<section class="hh" aria-labelledby="hero-h">
+  <div class="hh-intro">
+    <p class="hh-loc">Jabalpur <span aria-hidden="true">·</span> Madhya Pradesh</p>
+    <h1 id="hero-h" class="hh-title">Where Expertise Meets <em>the Art of Care.</em></h1>
+    <p class="hh-lede">A multidisciplinary team of specialist consultants bringing together dermatology, hair restoration, laser treatments, women’s health and facial aesthetics in Jabalpur.</p>
+    <div class="hh-actions">
+      <a class="btn" href={withBase('/contact-us/#enquiry')}>Request an appointment <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="hh-link" href={withBase('/our-doctors/')}>Meet our doctors <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+
+  <ul class="arches" role="list" aria-label="The clinic, our specialists and advanced care">
+    <li class="arch" style="--i:0">
+      <a class="arch-link" href={withBase('/about-us/')}>
+        <span class="arch-frame"><span class="px">
+          <Picture src={treatmentRoom2} alt="A treatment room at the clinic: procedure chair, surgical light and two treatment devices." formats={['avif', 'webp']} fallbackFormat="jpg" quality={78} widths={[480, 720, 960, 1125]} sizes={sizes} loading="eager" fetchpriority="high" decoding="async" />
+        </span></span>
+        <span class="arch-cap"><span class="n">01</span><span class="t">The Clinic</span><span class="d">About the clinic</span></span>
+      </a>
+    </li>
+    <li class="arch arch--docs" style="--i:1" data-arch-cycle>
+      <a class="arch-link" href={withBase('/our-doctors/')}>
+        <span class="arch-frame"><span class="px">
+          {portraits.map((d, i) => (
+            <img class:list={['pt', { 'is-on': i === 0 }]} src={withBase(d.photo!)} alt={i === 0 ? `Portraits of the clinic’s five consultants, beginning with ${fullName(d)}` : ''}
+                 width="868" height="1536" style={`object-position:${focus[d.slug] ?? 'center 30%'}`}
+                 loading={i === 0 ? 'eager' : 'lazy'} decoding="async" data-name={fullName(d)} />
+          ))}
+        </span></span>
+        <span class="arch-cap"><span class="n">02</span><span class="t">Our Specialists</span><span class="d who" data-who>{fullName(portraits[0])}</span></span>
+      </a>
+      <button type="button" class="arch-pause" data-arch-pause hidden aria-pressed="false" aria-label="Pause the consultant portraits">
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path class="i-pause" d="M4.5 3h2.2v10H4.5zM9.3 3h2.2v10H9.3z" fill="currentColor"/><path class="i-play" d="M5 3l8 5-8 5z" fill="currentColor"/></svg>
+      </button>
+    </li>
+    <li class="arch" style="--i:2">
+      <a class="arch-link" href={withBase('/laser-treatments/')}>
+        <span class="arch-frame"><span class="px">
+          <Picture src={dekaUnit} alt="The clinic’s DEKA SmartXide fractional CO2 laser unit, with its touchscreen, key switch and emergency stop." formats={['avif', 'webp']} fallbackFormat="jpg" quality={78} widths={[480, 720, 960, 1125]} sizes={sizes} loading="eager" decoding="async" style="object-position:center 42%" />
+        </span></span>
+        <span class="arch-cap"><span class="n">03</span><span class="t">Advanced Care</span><span class="d">Laser treatments</span></span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .hh { padding: clamp(22px, 3.4vw, 52px) 0 clamp(56px, 7vw, 110px); }
+  .hh-intro { display: grid; justify-items: center; text-align: center; gap: clamp(12px, 1.3vw, 18px); max-width: 860px; margin: 0 auto clamp(30px, 3.4vw, 52px); padding-inline: var(--pad); }
+  .hh-loc { margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+  .hh-loc span { color: var(--champagne); padding-inline: .35em; }
+  .hh-title { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(2.5rem, 1.4rem + 3.9vw, 4.9rem); line-height: .98; letter-spacing: -.012em; color: var(--ink); text-wrap: balance; }
+  .hh-title em { font-style: italic; color: var(--champagne-ink); }
+  .hh-lede { margin: 0; max-width: 54ch; font-size: clamp(1rem, .95rem + .3vw, 1.16rem); line-height: 1.65; color: var(--ink-soft); text-wrap: pretty; }
+  .hh-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 26px; margin-top: 4px; }
+  .hh-link { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; text-decoration: none; color: var(--ink); }
+  .hh-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 10px; height: 1px; background: currentColor; transform-origin: left; transition: transform .5s var(--ease); }
+  .hh-link:hover::after { transform: scaleX(.35); }
+  .hh-link span { transition: transform .35s var(--ease); }
+  .hh-link:hover span { transform: translateX(4px); }
+
+  /* ---------- the three arches ---------- */
+  .arches { list-style: none; margin: 0 auto; padding: 0 clamp(10px, 1.6vw, 28px); max-width: 1560px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 20px); }
+  .arch { position: relative; min-width: 0; }
+  .arch-link { display: grid; gap: 16px; color: inherit; text-decoration: none; border-radius: 999px 999px 14px 14px; }
+  .arch-link:focus-visible { outline: 2px solid var(--teal); outline-offset: 6px; }
+  .arch-frame { position: relative; display: block; aspect-ratio: 5 / 7.4; overflow: hidden; border-radius: 1000px 1000px 6px 6px; background: var(--sand-soft); isolation: isolate; }
+  .px { position: absolute; inset: -4% 0; display: block; }
+  .px :global(img), .px :global(picture) { display: block; width: 100%; height: 100%; }
+  .px :global(img) { object-fit: cover; transform: scale(1.001); transition: transform 1.4s var(--ease), object-position 1.4s var(--ease); }
+  .arch-link:hover .px :global(img), .arch-link:focus-visible .px :global(img) { transform: scale(1.045) translateY(-1%); }
+
+  .pt { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease, transform 1.4s var(--ease); }
+  .pt.is-on { opacity: 1; }
+
+  .arch-cap { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 14px; padding-inline: 4px; }
+  .arch--docs .arch-cap { padding-right: 56px; }
+  .arch-cap .n { font-size: .72rem; letter-spacing: .14em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .arch-cap .t { font-family: var(--serif); font-size: clamp(1.25rem, 1rem + .7vw, 1.65rem); font-weight: 500; line-height: 1.1; }
+  .arch-cap .d { grid-column: 2; font-size: .84rem; color: var(--muted); opacity: .0; transform: translateY(-4px); transition: opacity .5s var(--ease), transform .5s var(--ease); min-height: 1.4em; }
+  .arch-link:hover .arch-cap .d, .arch-link:focus-visible .arch-cap .d, .arch--docs .arch-cap .d { opacity: 1; transform: none; }
+  .arch-cap .t { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .6s var(--ease); justify-self: start; }
+  .arch-link:hover .arch-cap .t { background-size: 100% 1px; }
+
+  /* pause control sits on the caption row, beside "Our Specialists" (WCAG 2.2.2) */
+  .arch-pause { position: absolute; right: 2px; bottom: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; transition: background-color .3s var(--ease), border-color .3s var(--ease); }
+  .arch-pause[hidden] { display: none; }
+  .arch-pause:hover { background: var(--porcelain); border-color: var(--ink); }
+  .arch-pause:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+  .arch-pause .i-play { display: none; }
+  .arch-pause[aria-pressed='true'] .i-play { display: inline; }
+  .arch-pause[aria-pressed='true'] .i-pause { display: none; }
+
+  /* ---------- entrance (CSS only; content is never withheld from reduced-motion users) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .hh-loc { animation: hh-fade 1s .15s var(--ease) both; }
+    .hh-title { animation: hh-rise 1.2s .28s var(--ease) both; }
+    .hh-lede { animation: hh-rise 1.1s .45s var(--ease) both; }
+    .hh-actions { animation: hh-rise 1.1s .58s var(--ease) both; }
+    .arch-frame { animation: hh-mask 1.35s calc(.5s + var(--i) * .16s) cubic-bezier(.65, .05, .2, 1) both; }
+    .arch-frame .px { animation: hh-settle 1.9s calc(.5s + var(--i) * .16s) var(--ease) both; }
+    .arch-cap { animation: hh-fade 1s calc(1.15s + var(--i) * .12s) var(--ease) both; }
+  }
+  @keyframes hh-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes hh-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes hh-mask { from { clip-path: inset(100% 0 0 0 round 1000px 1000px 6px 6px); } to { clip-path: inset(0 0 0 0 round 1000px 1000px 6px 6px); } }
+  @keyframes hh-settle { from { transform: scale(1.14) translateY(4%); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .px :global(img), .pt, .arch-cap .d, .arch-cap .t, .hh-link::after, .hh-link span { transition: none; }
+    .arch-link:hover .px :global(img) { transform: none; }
+  }
+
+  /* ---------- tablet ---------- */
+  @media (max-width: 1000px) {
+    .arch-frame { aspect-ratio: 5 / 7.8; }
+  }
+  /* ---------- phones: a swipeable row, one arch at a time with the next peeking in ---------- */
+  @media (max-width: 699px) {
+    .hh { padding-top: 18px; }
+    .arches { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76vw; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding: 0 12vw 6px; gap: 12px; scrollbar-width: none; }
+    .arches::-webkit-scrollbar { display: none; }
+    .arch { scroll-snap-align: center; }
+    .arch-frame { aspect-ratio: 5 / 7.2; }
+    .arch-cap .d { opacity: 1; transform: none; }
+  }
+</style>

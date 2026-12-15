@@ -317,6 +317,48 @@ if (filterBar && articleList) {
   addEventListener('hashchange', () => apply(location.hash.slice(1) || 'all', false));
 }
 
+/* ---------- homepage: editorial header compacts once the page scrolls ---------- */
+const edHeader = document.querySelector<HTMLElement>('.site-header--ed');
+if (edHeader) {
+  let ticking = false;
+  const setCompact = () => { edHeader.classList.toggle('is-compact', window.scrollY > 40); ticking = false; };
+  setCompact();
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(setCompact); } }, { passive: true });
+}
+
+/* ---------- homepage hero: the consultants' portraits take turns in the centre arch.
+   Pausable (WCAG 2.2.2), stops when off-screen or the tab is hidden, never runs with reduced motion. ---------- */
+document.querySelectorAll<HTMLElement>('[data-arch-cycle]').forEach((arch) => {
+  const imgs = [...arch.querySelectorAll<HTMLImageElement>('.pt')];
+  const who = arch.querySelector<HTMLElement>('[data-who]');
+  const btn = arch.querySelector<HTMLButtonElement>('[data-arch-pause]');
+  if (imgs.length < 2 || reduce) return;
+  let i = 0, timer = 0, paused = false, visible = true;
+  const show = (n: number) => {
+    const prev = imgs[i];
+    i = n % imgs.length;
+    const next = imgs[i];
+    const swap = () => { prev.classList.remove('is-on'); next.classList.add('is-on'); if (who) who.textContent = next.dataset.name ?? ''; };
+    if (next.complete) swap(); else next.addEventListener('load', swap, { once: true });
+  };
+  const sync = () => {
+    clearInterval(timer);
+    if (!paused && visible && !document.hidden) timer = window.setInterval(() => show(i + 1), 4200);
+  };
+  if (btn) {
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+      paused = !paused;
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', paused ? 'Play the consultant portraits' : 'Pause the consultant portraits');
+      sync();
+    });
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; sync(); }).observe(arch);
+  document.addEventListener('visibilitychange', sync);
+  sync();
+});
+
 /* ---------- "Patient Experiences": load more + long reviews collapse. Without JS every review is shown in full. ---------- */
 document.querySelectorAll<HTMLElement>('[data-reviews]').forEach((sec) => {
   const extra = sec.querySelectorAll<HTMLElement>('.rv-item[data-extra]');

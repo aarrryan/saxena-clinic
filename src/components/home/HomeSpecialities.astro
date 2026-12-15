@@ -1,0 +1,124 @@
+---
+/**
+ * Homepage "Specialities" — an editorial index of the eight speciality pages, beside a sticky arched photograph
+ * of the clinic. Row copy is the homepage's existing speciality copy; "With Dr. …" comes from each doctor's
+ * relatedPages in src/data/doctors.ts. Every link goes to an existing page.
+ */
+import { Picture } from 'astro:assets';
+import { withBase } from '../../lib/paths';
+import { specialities } from '../../data/nav';
+import { doctors, fullName } from '../../data/doctors';
+import treatmentRoom3 from '../../assets/clinic/treatment-room-3.jpg';
+import procedureRoom from '../../assets/clinic/procedure-room.jpg';
+
+const copy: Record<string, { text: string; links?: { label: string; href: string }[] }> = {
+  '/dermatology/': {
+    text: 'Accurate diagnosis first. Our dermatologists assess and manage common and complex skin conditions, with treatment plans that change as your skin responds.',
+    links: [
+      { label: 'Acne', href: '/dermatology/acne/' }, { label: 'Psoriasis', href: '/dermatology/psoriasis/' },
+      { label: 'Vitiligo', href: '/dermatology/vitiligo/' }, { label: 'Eczema', href: '/dermatology/eczema/' },
+      { label: 'Melasma & pigmentation', href: '/dermatology/melasma-pigmentation/' }, { label: 'Acne scars', href: '/dermatology/acne-scars/' },
+    ],
+  },
+  '/hair-clinic/': {
+    text: 'Evaluation of hair loss in men and women — pattern hair loss, alopecia areata, telogen effluvium and scalp conditions — and medical treatment; hair transplantation with candidate evaluation, hairline planning and post-transplant care.',
+    links: [{ label: 'Hair loss', href: '/hair-clinic/hair-loss/' }, { label: 'Hair transplantation', href: '/hair-clinic/hair-transplantation/' }],
+  },
+  '/laser-treatments/': {
+    text: 'Fractional CO2 laser treatment using Italian DEKA technology, offered for selected concerns following specialist assessment.',
+    links: [{ label: 'Fractional CO2 laser', href: '/laser-treatments/fractional-co2-laser/' }, { label: 'Laser hair reduction', href: '/laser-treatments/laser-hair-reduction/' }],
+  },
+  '/cosmetic-dermatology/': {
+    text: 'Scars, skin quality, pigmentation and the changes of ageing — assessed by a dermatologist, with natural results and honest advice about what each treatment can achieve.',
+  },
+  '/gynaecology/': { text: 'Private consultations for general gynaecology, menstrual health and menopause-related concerns.' },
+  '/cosmetic-gynaecology/': { text: 'Intimate health, sexual wellness and cosmetic gynaecology, offered with privacy and sensitivity.' },
+  '/facial-aesthetics/': { text: 'Facial harmony and proportions, with advice on surgical and non-surgical facial aesthetics.' },
+  '/cranio-maxillofacial-surgery/': { text: 'Assessment of facial asymmetry, deformity and the effects of facial trauma.' },
+};
+const leads = (href: string) => doctors.filter((d) => d.relatedPages.includes(href)).map(fullName);
+---
+<section class="sp" aria-labelledby="sp-h">
+  <div class="sp-in container">
+    <div class="sp-aside">
+      <div class="sp-sticky">
+        <p class="h-eyebrow">Specialities</p>
+        <h2 id="sp-h" class="h-title">Eight specialities, <em>under one roof.</em></h2>
+        <div class="sp-figs" aria-hidden="true">
+          <span class="sp-fig sp-fig--a"><Picture src={treatmentRoom3} alt="" formats={['avif', 'webp']} fallbackFormat="jpg" quality={76} widths={[360, 540, 720]} sizes="(min-width: 1000px) 22vw, 40vw" loading="lazy" decoding="async" /></span>
+          <span class="sp-fig sp-fig--b"><Picture src={procedureRoom} alt="" formats={['avif', 'webp']} fallbackFormat="jpg" quality={76} widths={[360, 540]} sizes="(min-width: 1000px) 14vw, 30vw" loading="lazy" decoding="async" /></span>
+        </div>
+        <a class="h-link" href={withBase('/conditions-we-treat/')}>Conditions we treat <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <ol class="sp-list" role="list">
+      {specialities.map((s, i) => {
+        const c = copy[s.href];
+        const who = leads(s.href);
+        return (
+          <li class="sp-row" data-reveal>
+            <span class="sp-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="sp-body">
+              <h3 class="sp-t"><a href={withBase(s.href)}>{s.label}<span class="sp-arrow" aria-hidden="true">→</span></a></h3>
+              <p class="sp-x">{c?.text ?? s.blurb}</p>
+              {who.length > 0 && <p class="sp-who">With {who.join(' and ')}</p>}
+              {c?.links && (
+                <ul class="sp-chips" role="list" aria-label={`${s.label} topics`}>
+                  {c.links.map((l) => <li><a href={withBase(l.href)}>{l.label}</a></li>)}
+                </ul>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .sp { padding-block: var(--section); background: linear-gradient(180deg, var(--porcelain), var(--ivory)); border-block: 1px solid var(--line); }
+  .sp-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 110px); align-items: start; }
+  .sp-sticky { position: sticky; top: 112px; display: grid; gap: 16px; justify-items: start; }
+  .sp-lede { margin: 0; color: var(--ink-soft); font-size: var(--fs-lede); }
+  .sp-figs { position: relative; width: min(100%, 440px); aspect-ratio: 4 / 4.2; margin: 18px 0 8px; }
+  .sp-fig { position: absolute; overflow: hidden; border-radius: 1000px 1000px 6px 6px; background: var(--sand-soft); }
+  .sp-fig :global(img), .sp-fig :global(picture) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sp-fig--a { left: 0; top: 0; width: 62%; height: 100%; }
+  .sp-fig--b { right: 0; bottom: -6%; width: 34%; height: 58%; outline: 8px solid var(--porcelain); }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .sp-fig--b { animation: sp-drift linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+      @keyframes sp-drift { from { transform: translateY(26px); } to { transform: translateY(-26px); } }
+    }
+  }
+
+  .sp-list { list-style: none; margin: 0; padding: 0; counter-reset: none; border-top: 1px solid var(--line-strong); }
+  .sp-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: 8px 18px; padding: clamp(22px, 2.4vw, 34px) 0; border-bottom: 1px solid var(--line-strong); }
+  .sp-n { padding-top: .55em; font-size: .72rem; letter-spacing: .16em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sp-body { display: grid; gap: 10px; }
+  .sp-t { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(1.7rem, 1.25rem + 1.3vw, 2.5rem); line-height: 1.05; letter-spacing: -.005em; }
+  .sp-t a { display: inline-flex; align-items: baseline; gap: .4em; color: var(--ink); text-decoration: none; transition: transform .5s var(--ease), color .3s; }
+  .sp-arrow { font-family: var(--font); font-size: .55em; opacity: 0; transform: translateX(-8px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  .sp-t a:hover, .sp-t a:focus-visible { transform: translateX(6px); color: var(--champagne-ink); }
+  .sp-t a:hover .sp-arrow, .sp-t a:focus-visible .sp-arrow { opacity: 1; transform: none; }
+  .sp-x { margin: 0; max-width: 60ch; color: var(--ink-soft); line-height: 1.6; }
+  .sp-who { margin: 0; font-size: .84rem; letter-spacing: .04em; color: var(--champagne-ink); }
+  .sp-chips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sp-chips a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: .86rem; color: var(--ink); text-decoration: none; transition: background-color .3s var(--ease), border-color .3s var(--ease); }
+  .sp-chips a:hover { background: var(--porcelain); border-color: var(--ink); }
+
+  @media (max-width: 999px) {
+    .sp-in { grid-template-columns: 1fr; }
+    .sp-sticky { position: static; }
+    .sp-figs { width: min(100%, 380px); }
+  }
+  @media (max-width: 520px) {
+    .sp-row { grid-template-columns: 1fr; }
+    .sp-n { padding-top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sp-t a, .sp-arrow, .sp-chips a { transition: none; }
+    .sp-t a:hover { transform: none; }
+  }
+</style>

@@ -12,8 +12,9 @@ import SocialLinks from './SocialLinks.astro';
 
 interface Props {
   reviews: Review[];
-  /** Profile owner — used to mark reviews that also mention another consultant. */
-  doctorSlug: string;
+  /** Profile owner — used to mark reviews that also mention another consultant.
+   *  Omitted on the homepage, where every card instead names the consultant(s) it is about. */
+  doctorSlug?: string;
   more?: SocialLink[];
   tone?: 'neutral' | 'rose';
   initial?: number;
@@ -21,7 +22,7 @@ interface Props {
 }
 
 const { reviews, doctorSlug, more = [], tone = 'neutral', initial = 6, id = 'patient-experiences' } = Astro.props;
-const owner = doctors.find((d) => d.slug === doctorSlug)!;
+const owner = doctorSlug ? doctors.find((d) => d.slug === doctorSlug) : undefined;
 const fmt = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' });
 const others = (r: Review) => r.doctors.filter((s) => s !== doctorSlug).map((s) => fullName(doctors.find((d) => d.slug === s)!));
 const hidden = Math.max(0, reviews.length - initial);
@@ -40,11 +41,12 @@ const headId = `${id}-h`;
     <ul class="rv-list" role="list">
       {reviews.map((r, i) => {
         const also = others(r);
+        const about = doctorSlug ? '' : `About ${also.join(' and ')}`;
         return (
           <li class="rv-item" data-extra={i >= initial ? '' : undefined}>
             <article class="card" aria-labelledby={`${r.id}-n`}>
               <span class="q" aria-hidden="true">“</span>
-              {also.length > 0 && <p class="tag">Also mentions {also.join(' and ')}</p>}
+              {doctorSlug ? (also.length > 0 && <p class="tag">Also mentions {also.join(' and ')}</p>) : (also.length > 0 && <p class="tag">{about}</p>)}
               <div class="text-wrap" data-clamp>
                 <p class="text" lang={r.lang}>
                   {r.text}{r.excerpt && <span class="ell" aria-hidden="true">…</span>}
@@ -77,7 +79,7 @@ const headId = `${id}-h`;
           Load more reviews <span class="cnt">({hidden} more)</span>
         </button>
       )}
-      <SocialLinks links={more} whose={fullName(owner)} tone={tone} size="sm" label="Read more reviews" />
+      {owner && <SocialLinks links={more} whose={fullName(owner)} tone={tone} size="sm" label="Read more reviews" />}
     </div>
     <p class="fine">
       Reviews are reproduced as written by individuals on third-party websites, including spelling and language. They describe
@@ -116,6 +118,7 @@ const headId = `${id}-h`;
   .na { color: var(--muted); }
 
   .rv-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .load[hidden] { display: none; }
   .load .cnt { color: var(--muted); font-weight: 400; }
   .fine { margin: 0; max-width: 80ch; font-size: .82rem; color: var(--muted); line-height: 1.55; }
 
