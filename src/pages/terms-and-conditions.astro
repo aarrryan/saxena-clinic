@@ -1,0 +1,73 @@
+---
+/**
+ * Terms and conditions of use for the website. Drafted from verified site facts only; contains no refund, cancellation,
+ * pricing or treatment-outcome terms (none have been supplied). To be reviewed by the clinic and its legal adviser.
+ */
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { withBase } from '../lib/paths';
+import { site, canShow } from '../config/site';
+import { staticHosting } from '../lib/hosting';
+
+const crumbs = [{ name: 'Terms and Conditions', path: '/terms-and-conditions/' }];
+const addr = canShow(site.address) ? site.address.value : null;
+const reviewsShown = canShow(site.patientReviews);
+const updated = '17 December 2026';
+---
+<Base title="Terms and Conditions | Saxena Skin and Cosmetic Clinic, Jabalpur" description="The terms that apply when you use the Saxena Skin and Cosmetic Clinic website, including its medical-information disclaimer and how enquiries work." path="/terms-and-conditions/" crumbs={crumbs}>
+  <PageHeader eyebrow="Legal" title="Terms and conditions" crumbs={crumbs} seed={4} />
+  <div class="container section--tight">
+    <div class="prose body">
+      <p class="updated">Last updated: {updated}</p>
+
+      <h2>1. About these terms</h2>
+      <p>These terms apply to your use of this website, which is operated by Saxena Skin and Cosmetic Clinic, Jabalpur, Madhya Pradesh, India (“the clinic”, “we”, “us”){addr && <>, {addr.streetAddress}, {addr.addressLocality}, {addr.addressRegion} {addr.postalCode}</>}. By using the website you agree to them. If you do not agree, please do not use the website.</p>
+
+      <h2>2. Medical information</h2>
+      <p>The information on this website is general and educational. It is not medical advice and does not replace a consultation, diagnosis or treatment by a qualified doctor who has assessed you in person. Do not delay seeking care, or stop a treatment, because of something you have read here.</p>
+      <p>Descriptions of treatments explain what the clinic offers; they are not a promise that a treatment is suitable for you or of any particular result. Suitability is decided by a specialist after an individual assessment, and results vary between individuals.</p>
+      <p><strong>In an emergency, go to your nearest emergency department.</strong> This website and its forms are not monitored for urgent matters.</p>
+
+      <h2>3. Enquiries and appointments</h2>
+      {staticHosting
+        ? <p>Online enquiries are not active on this website yet; the enquiry form does not send anything. To request an appointment, please telephone the clinic.</p>
+        : <p>Sending an enquiry through the website does not create an appointment or a doctor–patient relationship. The clinic will contact you to arrange a consultation; an appointment exists only once the clinic has confirmed it with you.</p>}
+      <p>Using the website does not by itself create a doctor–patient relationship with the clinic or any of its doctors.</p>
+
+      <h2>4. Accuracy and availability</h2>
+      <p>We try to keep the website accurate and up to date, but information about doctors, treatments, equipment and clinic arrangements can change. Please confirm details with the clinic before relying on them. We may change, suspend or withdraw any part of the website at any time.</p>
+
+      {reviewsShown && (
+        <>
+          <h2>5. Patient reviews</h2>
+          <p>Reviews shown on this website were written by individuals on third-party websites and are reproduced as written. They describe personal experiences, have not been independently verified by the clinic, and are not medical advice.</p>
+        </>
+      )}
+
+      <h2>{reviewsShown ? '6' : '5'}. Links to other websites</h2>
+      <p>The website links to other websites, such as social media profiles, review sites and maps. We do not control those websites and are not responsible for their content or privacy practices.</p>
+
+      <h2>{reviewsShown ? '7' : '6'}. Content and intellectual property</h2>
+      <p>The text, photographs, videos, illustrations and design of this website belong to the clinic or are used with permission. You may view and print pages for your own personal, non-commercial use. Please do not copy, republish or adapt the content, including photographs of the clinic and its doctors, without the clinic’s written permission.</p>
+
+      <h2>{reviewsShown ? '8' : '7'}. Acceptable use</h2>
+      <p>Please do not misuse the website: for example, by trying to gain unauthorised access to it or the systems behind it, interfering with how it works, sending automated or bulk requests, or submitting information about another person without their permission.</p>
+
+      <h2>{reviewsShown ? '9' : '8'}. Liability</h2>
+      <p>The website is provided for general information. To the extent permitted by law, the clinic is not liable for any loss arising from reliance on the website’s content in place of professional medical advice, or from the website being unavailable. Nothing in these terms limits any liability that cannot be limited under Indian law, or affects your rights as a patient.</p>
+
+      <h2>{reviewsShown ? '10' : '9'}. Privacy</h2>
+      <p>Our <a href={withBase('/privacy-policy/')}>privacy policy</a> explains what information the website collects and how it is used.</p>
+
+      <h2>{reviewsShown ? '11' : '10'}. Governing law</h2>
+      <p>These terms are governed by the laws of India.</p>
+
+      <h2>{reviewsShown ? '12' : '11'}. Changes and contact</h2>
+      <p>We may update these terms; the date at the top shows the latest version. Questions about these terms can be sent to the clinic using the details on our <a href={withBase('/contact-us/')}>contact page</a>.</p>
+    </div>
+  </div>
+</Base>
+<style>
+  .body { max-width: 72ch; }
+  .updated { color: var(--muted); font-size: .92rem; }
+</style>

@@ -7,6 +7,7 @@
  */
 import Base from '../layouts/Base.astro';
 import DekaFeature from '../components/DekaFeature.astro';
+import ToroFeature from '../components/ToroFeature.astro';
 import ClinicImage from '../components/ClinicImage.astro';
 import ContactPanel from '../components/ContactPanel.astro';
 import ClinicWalkthrough from '../components/ClinicWalkthrough.astro';
@@ -97,6 +98,7 @@ const fontBase = withBase('/fonts/cormorant-garamond/');
     <ScrollFilm />
 
     <div class="container clinic-deka"><DekaFeature image="laser-console" /></div>
+    {canShow(site.toroFeature) && <div class="container clinic-toro"><ToroFeature secondary="laser-page" /></div>}
 
     <ul class="gallery container" role="list" aria-label="Photographs of the clinic">
       <li data-reveal><figure><span class="g-frame"><ClinicImage name="treatment-room" sizes="(min-width: 900px) 30vw, 100vw" /></span><figcaption><span>01</span>Treatment room</figcaption></figure></li>
@@ -161,7 +163,7 @@ const fontBase = withBase('/fonts/cormorant-garamond/');
       <h2 id="close-h" class="h-title">Speak to <em>a specialist.</em></h2>
       <p class="close-text">Send an appointment enquiry and the clinic will contact you to arrange a consultation with the right consultant.</p>
       <div class="close-actions">
-        <a class="btn" href={withBase('/contact-us/#enquiry')}>Request an appointment <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn" data-magnetic href={withBase('/contact-us/#enquiry')}>Request an appointment <span class="arrow" aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href={withBase('/our-doctors/')}>Meet our doctors</a>
       </div>
     </div>
@@ -181,7 +183,7 @@ const fontBase = withBase('/fonts/cormorant-garamond/');
   .home .h-link span { transition: transform .35s var(--ease); }
   .home .h-link:hover span { transform: translateX(4px); }
   /* The shared reviews and DEKA sections keep their markup; on the homepage their headings take the serif. */
-  .home .rv-head h2, .home .deka h2, .home .walk h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
+  .home .rv-head h2, .home .deka h2, .home .toro h2, .home .walk h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; }
   .home .rv-head h2 { font-size: clamp(2.1rem, 1.35rem + 2.6vw, 3.9rem); line-height: 1.04; }
   @media (prefers-reduced-motion: reduce) { .home .h-link::after, .home .h-link span { transition: none; } }
 </style>
@@ -210,6 +212,7 @@ const fontBase = withBase('/fonts/cormorant-garamond/');
   .clinic-head { display: grid; justify-items: center; text-align: center; gap: 14px; margin-bottom: clamp(20px, 3vw, 40px); }
   .clinic-lede { margin: 0; max-width: 52ch; color: var(--ink-soft); font-size: var(--fs-lede); line-height: 1.6; }
   .clinic-deka { padding-block: clamp(40px, 6vw, 96px) 0; }
+  .clinic-toro { padding-top: clamp(16px, 2vw, 28px); }
   .gallery { list-style: none; margin: 0 auto; padding-block: clamp(48px, 6vw, 96px) var(--section); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 28px); align-items: start; }
   .gallery li:nth-child(2) { margin-top: clamp(32px, 6vw, 96px); }
   .gallery figure { margin: 0; display: grid; gap: 14px; }

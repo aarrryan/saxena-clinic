@@ -81,7 +81,7 @@ import geist600 from '@fontsource/geist-sans/files/geist-sans-latin-600-normal.w
   <title>{title}</title>
   <meta name="description" content={description} />
 
-  <link rel="canonical" href={canonical} />
+  {path !== '/404/' && <link rel="canonical" href={canonical} />}
   <meta name="robots" content={robots} />
 
   <link rel="preload" href={geist400} as="font" type="font/woff2" crossorigin />
@@ -113,7 +113,7 @@ import geist600 from '@fontsource/geist-sans/files/geist-sans-latin-600-normal.w
   )}
 
   {ld.map((obj) => (
-    <script type="application/ld+json" set:html={JSON.stringify(obj)} />
+    <script type="application/ld+json" set:html={JSON.stringify(obj).replace(/</g, '\\u003c')} />
   ))}
 
   <script is:inline>

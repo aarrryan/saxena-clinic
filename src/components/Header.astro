@@ -125,6 +125,16 @@ const specActive = specialities.some((s) => isCurrent(s.href));
   .mobile-menu li a { display: block; padding: 13px 8px; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 1.05rem; }
   .mobile-menu [aria-current] { font-weight: 600; }
   .mobile-menu .btn { width: 100%; }
+  /* menu transition: a quick, predictable fade-and-drop; closing is instant */
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu:not([hidden]) { animation: menu-in .24s var(--ease) both; transform-origin: top right; }
+    .mobile-menu:not([hidden]) li { animation: menu-item .32s var(--ease) both; }
+    .mobile-menu:not([hidden]) li:nth-child(2) { animation-delay: 20ms; } .mobile-menu:not([hidden]) li:nth-child(3) { animation-delay: 40ms; }
+    .mobile-menu:not([hidden]) li:nth-child(4) { animation-delay: 60ms; } .mobile-menu:not([hidden]) li:nth-child(5) { animation-delay: 80ms; }
+    .mobile-menu:not([hidden]) li:nth-child(n+6) { animation-delay: 100ms; }
+  }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes menu-item { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
   @media (max-width: 1180px) { .primary a, .panel-toggle { padding: 10px 10px; } }
   @media (max-width: 1080px) { .primary, .cta { display: none; } .menu-btn { display: inline-flex; } }
   @media (max-width: 380px) { .brand-text span { display: none; } .menu-label { display: none; } }
