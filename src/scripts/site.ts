@@ -317,6 +317,43 @@ if (filterBar && articleList) {
   addEventListener('hashchange', () => apply(location.hash.slice(1) || 'all', false));
 }
 
+/* ---------- magnetic primary CTAs ([data-magnetic]): a few pixels of pull toward a fine pointer, desktop only.
+   No effect for touch, keyboard or reduced-motion users; the button's hit area never moves away from the pointer. ---------- */
+if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
+    const max = 6;
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+      const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+      el.style.translate = `${(dx * max).toFixed(1)}px ${(dy * max * 0.6).toFixed(1)}px`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.translate = ''; });
+  });
+}
+
+/* ---------- TORO feature: the video (when enabled) plays only when the visitor asks; it pauses when scrolled away.
+   Without JavaScript the native player and its controls are shown as they are. ---------- */
+document.querySelectorAll<HTMLElement>('[data-toro]').forEach((media) => {
+  const video = media.querySelector<HTMLVideoElement>('[data-toro-video]');
+  const play = media.querySelector<HTMLButtonElement>('[data-toro-play]');
+  if (!video || !play) return;
+  media.classList.add('is-ready');
+  video.controls = false;
+  video.tabIndex = -1;
+  play.hidden = false;
+  play.addEventListener('click', () => {
+    media.classList.add('is-playing');
+    video.controls = true;
+    video.tabIndex = 0;
+    video.play().catch(() => { /* the visitor can still use the controls */ });
+    video.focus({ preventScroll: true });
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => { if (!en.isIntersecting && !video.paused) video.pause(); }, { threshold: 0.2 }).observe(media);
+  }
+});
+
 /* ---------- homepage: editorial header compacts once the page scrolls ---------- */
 const edHeader = document.querySelector<HTMLElement>('.site-header--ed');
 if (edHeader) {
@@ -449,6 +486,13 @@ if (form) {
       return;
     }
     if (summary) summary.hidden = true;
+    if (form.hasAttribute('data-offline')) {
+      /* static hosting: there is nowhere to send the enquiry, so nothing leaves the browser */
+      status.dataset.state = 'error';
+      status.textContent = `Online enquiries are not active yet, so this enquiry was not sent. Please call the clinic${form.dataset.phone ? ` on ${form.dataset.phone}` : ''}.`;
+      status.focus();
+      return;
+    }
     submit.disabled = true; submit.setAttribute('aria-busy', 'true');
     status.dataset.state = 'pending'; status.textContent = 'Sending your enquiry…';
     try {

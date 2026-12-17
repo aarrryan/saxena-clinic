@@ -1,42 +1,91 @@
 ---
+/**
+ * Privacy policy — describes what this website actually does in the build being published (static GitHub Pages
+ * preview vs. a server deployment with online enquiries). Drafted for the clinic; to be reviewed by the clinic and
+ * its legal adviser. No certification, retention period or safeguard is claimed that has not been confirmed.
+ */
 import Base from '../layouts/Base.astro';
-import { withBase } from '../lib/paths';
 import PageHeader from '../components/PageHeader.astro';
-import { integrations, isLaunch } from '../config/site';
+import { withBase } from '../lib/paths';
+import { site, canShow, integrations } from '../config/site';
+import { staticHosting } from '../lib/hosting';
+
 const crumbs = [{ name: 'Privacy Policy', path: '/privacy-policy/' }];
+const addr = canShow(site.address) ? site.address.value : null;
+const phones = site.phones.filter((p) => canShow(p));
+const officer = canShow(site.grievanceOfficer) ? site.grievanceOfficer.value : null;
+const updated = '17 December 2026';
+const enquiriesOnline = !staticHosting;
 ---
-<Base title="Privacy Policy | Saxena Skin and Cosmetic Clinic, Jabalpur" description="How Saxena Skin and Cosmetic Clinic handles personal information submitted through this website, including appointment enquiries." path="/privacy-policy/" crumbs={crumbs}>
+<Base title="Privacy Policy | Saxena Skin and Cosmetic Clinic, Jabalpur" description="What information this website collects, how Saxena Skin and Cosmetic Clinic uses it, who else receives it, and how to make a privacy request or complaint." path="/privacy-policy/" crumbs={crumbs}>
   <PageHeader eyebrow="Legal" title="Privacy policy" crumbs={crumbs} seed={1} />
   <div class="container section--tight">
     <div class="prose body">
-      {!isLaunch && <p class="draft"><strong>Draft for clinic and legal review.</strong> Retention periods, the clinic’s grievance contact and data-handling arrangements must be confirmed before launch (see CONTENT-VERIFICATION.md).</p>}
+      <p class="updated">Last updated: {updated}</p>
+
       <h2>Who we are</h2>
-      <p>This website is operated by Saxena Skin and Cosmetic Clinic, Jabalpur, Madhya Pradesh, India (“the clinic”, “we”).</p>
-      <h2>Information we collect</h2>
-      <p>When you send an appointment enquiry, we collect the details you choose to provide: your name, phone number, optional email address, the speciality or doctor you are interested in, your preferred date and time, and an optional short message. We ask you not to include detailed medical information in the form.</p>
-      <p>Like most websites, our hosting provider may record basic technical information (such as IP address, browser type and the pages requested) in server logs for security and reliability.</p>
-      {integrations.ga4Id && <p>We use Google Analytics to understand how the website is used in aggregate. Google Analytics uses cookies; IP addresses are anonymised.</p>}
-      <h2>How we use it</h2>
+      <p>This website is operated by Saxena Skin and Cosmetic Clinic, Jabalpur, Madhya Pradesh, India (“the clinic”, “we”, “us”){addr && <>, at {addr.streetAddress}, {addr.addressLocality}, {addr.addressRegion} {addr.postalCode}</>}. This policy explains what information this website collects and how it is used. It does not cover the medical records the clinic keeps when you are treated; ask the clinic about those directly.</p>
+
+      <h2>The short version</h2>
       <ul>
-        <li>To contact you about your enquiry and arrange an appointment.</li>
-        <li>To keep the website secure and working properly.</li>
+        <li>The website does not use cookies, analytics or advertising trackers{integrations.ga4Id ? ', except Google Analytics as described below' : ''}.</li>
+        <li>All fonts, images and videos are served from the website itself; no third-party content loads when you read a page.</li>
+        {enquiriesOnline
+          ? <li>If you send an appointment enquiry, the details you type are sent to the clinic so that it can contact you.</li>
+          : <li>Online enquiries are not active on this website yet. The enquiry form does not send anything; please telephone the clinic.</li>}
+        <li>We do not sell personal information or use it for advertising.</li>
       </ul>
-      <p>An enquiry is not a confirmed appointment. We do not sell your information or use it for advertising.</p>
-      <h2>Sharing</h2>
-      <p>Enquiry details are sent only to the clinic, through the service the clinic uses to receive enquiries. They are not shared with other third parties except where required by law.</p>
-      <h2>Maps and embedded content</h2>
-      <p>The map on our website is a static image served with the site; it does not load anything from Google. “Get directions” opens Google Maps in a new tab, under Google’s privacy policy.</p>
-      <p>Links to our doctors’ and the clinic’s Instagram, Facebook, LinkedIn, Threads, Justdial, Google and other profiles take you to those websites, which have their own privacy policies. Nothing from them loads on our pages until you choose to follow a link.</p>
-      <h2>How long we keep it</h2>
-      <p>We keep enquiry details only as long as needed to respond to your enquiry and for the clinic’s legitimate record-keeping, after which they are deleted. <mark data-needs-confirmation>Retention period: to be confirmed by the clinic.</mark></p>
-      <h2>Your rights</h2>
-      <p>You may ask us to access, correct or delete the personal information you have given us through this website, or withdraw your consent to be contacted, by contacting the clinic using the details on our <a href={withBase("/contact-us/")}>contact page</a>.</p>
-      <h2>Changes</h2>
-      <p>We may update this policy. The current version is always published on this page.</p>
+
+      <h2>Information the website collects</h2>
+      <h3>When you visit</h3>
+      <p>The website is hosted on GitHub Pages, a service of GitHub, Inc. When you visit any GitHub Pages site, GitHub logs your IP address for security purposes, together with basic technical information such as your browser type and the pages requested. The clinic does not receive or use these logs. GitHub’s handling of this information is described in the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener" target="_blank">GitHub General Privacy Statement<span class="sr-only"> (opens in a new tab)</span></a>.</p>
+      <p>The website does not set cookies and does not store anything in your browser’s local or session storage.</p>
+      {integrations.ga4Id && <p>We use Google Analytics to understand, in aggregate, how the website is used. Google Analytics sets cookies and sends information about your visit, including a shortened IP address, to Google.</p>}
+
+      <h3>When you send an appointment enquiry</h3>
+      {enquiriesOnline ? (
+        <>
+          <p>The enquiry form asks for your name and phone number, and optionally your email address, the speciality or doctor you are interested in, a preferred date and time, and a short message. Please do not include detailed medical information: the clinic will discuss your concern with you directly.</p>
+          <p>Your enquiry is sent over an encrypted (HTTPS) connection to the service the clinic uses to receive enquiries. It is used only to contact you about the enquiry. An enquiry is not a confirmed appointment.</p>
+        </>
+      ) : (
+        <p>Online enquiries are not active on this website yet. The enquiry form checks what you type on your own device but does not send it anywhere. To request an appointment, please call the clinic{phones.length > 0 && <> on {phones.map((p, i) => <>{i > 0 && ' or '}<a href={`tel:${p.value.e164}`}>{p.value.display}</a></>)}</>}.</p>
+      )}
+
+      <h3>When you contact the clinic directly</h3>
+      <p>If you telephone the clinic, or contact it through its social media pages, the information you share is handled by the clinic for the purpose of responding to you. Social media and review websites (such as Instagram, Facebook, Justdial and Google) are run by other companies under their own privacy policies.</p>
+
+      <h2>Links and embedded content</h2>
+      <p>The map on our contact sections is a static image served with the site; it loads nothing from Google. “Get directions” opens Google Maps in a new tab, under Google’s privacy policy. Links to our doctors’ and the clinic’s Instagram, Facebook, LinkedIn, Threads, Justdial, Google and other profiles take you to those websites; nothing from them loads on our pages unless you follow a link. Patient reviews shown on this website are copied as text; they do not load content from the review websites.</p>
+
+      <h2>How long information is kept</h2>
+      {enquiriesOnline
+        ? <p>Enquiry details are kept only as long as needed to respond to the enquiry and for the clinic’s legitimate record-keeping, and are then deleted. The clinic will publish its specific retention period here.</p>
+        : <p>The website itself does not store any personal information. Information you give the clinic directly is kept according to the clinic’s own record-keeping obligations.</p>}
+
+      <h2>Security</h2>
+      <p>The website is served only over HTTPS. It has no user accounts, no database and no server-side code on this hosting. Information you give the clinic directly is held by the clinic.</p>
+
+      <h2>Children</h2>
+      <p>This website is not directed at children. A parent or guardian should contact the clinic on behalf of a child.</p>
+
+      <h2>Your choices and requests</h2>
+      <p>You may ask the clinic what personal information it holds about you from this website or your enquiries, ask for it to be corrected or deleted, withdraw any consent you have given to be contacted, or raise a concern about how your information has been handled.</p>
+
+      <h2 id="grievance">Questions and grievances</h2>
+      {officer ? (
+        <p>Grievance Officer: {officer.name}, {officer.designation}{officer.email && <>, <a href={`mailto:${officer.email}`}>{officer.email}</a></>}{officer.phone && <>, {officer.phone}</>}. Address: {addr ? `${addr.streetAddress}, ${addr.addressLocality}, ${addr.addressRegion} ${addr.postalCode}` : 'see our contact page'}. We aim to resolve grievances within one month of receiving them.</p>
+      ) : (
+        <p>Please send privacy questions, requests and complaints to the clinic, marked “Privacy request”{addr && <>, at {addr.streetAddress}, {addr.addressLocality}, {addr.addressRegion} {addr.postalCode}</>}{phones.length > 0 && <>, or call {phones.map((p, i) => <>{i > 0 && ' or '}<a href={`tel:${p.value.e164}`}>{p.value.display}</a></>)}</>}. See also our <a href={withBase('/contact-us/')}>contact page</a>.</p>
+      )}
+
+      <h2>Changes to this policy</h2>
+      <p>If the website starts collecting information in a new way, for example when online enquiries are switched on, this policy will be updated first. The date at the top shows the latest version.</p>
+      <p>See also our <a href={withBase('/terms-and-conditions/')}>terms and conditions</a>.</p>
     </div>
   </div>
 </Base>
 <style>
   .body { max-width: 72ch; }
-  .draft { padding: 14px 18px; border-radius: var(--r-sm); border: 1px dashed var(--champagne); background: var(--porcelain); font-size: .92rem; }
+  .updated { color: var(--muted); font-size: .92rem; }
 </style>

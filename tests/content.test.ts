@@ -3,6 +3,8 @@ import { topics, DEKA_STATEMENT } from '../src/data/topics';
 import { doctors } from '../src/data/doctors';
 import { articles, isPublishable } from '../src/data/articles';
 import { reviews, reviewsFor } from '../src/data/reviews';
+import { toro } from '../src/data/toro';
+import { site } from '../src/config/site';
 
 const allText = (o: unknown) => JSON.stringify(o).toLowerCase();
 
@@ -82,5 +84,13 @@ describe('content safety rules', () => {
   it('gives every topic a unique path, title and description', () => {
     expect(topics.length).toBe(27);
     for (const key of ['path', 'metaTitle', 'metaDescription'] as const) expect(new Set(topics.map((t) => t[key])).size).toBe(topics.length);
+  });
+  it('TORO card makes no unconfirmed claims and keeps the video off until the clinic approves it', () => {
+    const shown = [toro.heading, toro.lede, toro.posterAlt].join(' ');
+    expect(shown).not.toMatch(/side effect|risk-free|first time|central india|flawless|perfect|guarantee|\bAI\b|1064|nano|CO2|DEKA/i);
+    expect(toro.cells.every((c) => c.status === 'missing')).toBe(true);
+    expect(toro.indications).toEqual([]);
+    expect(toro.responsibleDoctorSlug).toBeNull();
+    expect(site.toroVideo.status).toBe('missing');
   });
 });

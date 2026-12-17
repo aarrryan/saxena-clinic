@@ -1,11 +1,17 @@
 ---
 import { SPECIALITY_OPTIONS, DOCTOR_OPTIONS, TIME_OPTIONS } from '../lib/enquiry';
 import { withBase } from '../lib/paths';
+import { staticHosting } from '../lib/hosting';
+import { site, canShow } from '../config/site';
 interface Props { preselectDoctor?: string }
 const { preselectDoctor } = Astro.props;
 const today = new Date().toISOString().slice(0, 10);
+/* Static hosting (GitHub Pages) has no enquiry endpoint: say so up front and never transmit what is typed. */
+const offline = staticHosting;
+const phone = site.phones.find((p) => canShow(p));
 ---
-<form class="enquiry" method="post" action="/api/enquiry/" data-enquiry novalidate aria-describedby="enq-intro">
+<form class="enquiry" method="post" action="/api/enquiry/" data-enquiry data-offline={offline ? '' : undefined} data-phone={phone?.value.display} novalidate aria-describedby={offline ? 'enq-offline enq-intro' : 'enq-intro'}>
+  {offline && <p id="enq-offline" class="offline" role="note"><strong>Online enquiries are not active on this website yet.</strong> Nothing you type here is sent. To request an appointment, please call the clinic{phone && <> on <a href={`tel:${phone.value.e164}`}>{phone.value.display}</a></>}.</p>}
   <div class="summary" data-summary role="alert" tabindex="-1" aria-labelledby="enq-sum-h" hidden><h2 id="enq-sum-h">There is a problem</h2><ul></ul></div>
   <p id="enq-intro" class="intro">This is an <strong>appointment enquiry</strong>, not a confirmed booking. The clinic will contact you to arrange a time. Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
 
@@ -107,6 +113,7 @@ const today = new Date().toISOString().slice(0, 10);
   .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
   .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
   .status { margin: 0; font-size: .95rem; flex: 1 1 260px; }
+  .offline { margin: 0 0 4px; padding: 14px 18px; border-radius: var(--r-sm); background: var(--porcelain); border: 1px solid var(--line-strong); font-size: .95rem; }
   .status[data-state='success'] { color: var(--ok); }
   .status[data-state='error'] { color: var(--danger); }
   .status:focus { outline: none; }

@@ -148,3 +148,6 @@ h3 { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -.01em; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
 }
+
+/* Magnetic CTAs (see src/scripts/site.ts): ease back when the pointer leaves. */
+[data-magnetic] { transition: transform .3s var(--ease), background-color .3s var(--ease), color .3s var(--ease), translate .35s var(--ease); }

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHeader from '../components/PageHeader.astro';
 import DekaFeature from '../components/DekaFeature.astro';
+import ToroFeature from '../components/ToroFeature.astro';
 import ClinicImage from '../components/ClinicImage.astro';
 import Notes from '../components/Notes.astro';
 import CTABand from '../components/CTABand.astro';
@@ -11,7 +12,7 @@ import { medicalPageSchema } from '../lib/schema';
 import { withBase } from '../lib/paths';
 import { rich } from '../lib/rich';
 import { articles, isPublishable } from '../data/articles';
-import { isLaunch } from '../config/site';
+import { isLaunch, site, canShow } from '../config/site';
 
 export function getStaticPaths() {
   return topics.map((t) => ({ params: { slug: t.path.replace(/^\/|\/$/g, '') }, props: { topic: t } }));
@@ -98,6 +99,7 @@ const schema = medicalPageSchema(t.h1, t.metaDescription, t.path, t.kind === 'co
   </div>
 
   {t.feature === 'deka' && t.path !== '/laser-treatments/fractional-co2-laser/' && <div class="container"><DekaFeature headingLevel="h2" image={t.image === 'laser-controls' ? 'laser-controls' : 'laser-console'} compact /></div>}
+  {t.path === '/laser-treatments/' && canShow(site.toroFeature) && <div class="container toro-sibling"><ToroFeature headingLevel="h2" compact secondary="call" /></div>}
 
   {children.length > 0 && (
     <section class="container section--tight" aria-labelledby="sub-h">
@@ -122,6 +124,7 @@ const schema = medicalPageSchema(t.h1, t.metaDescription, t.path, t.kind === 'co
 </Base>
 
 <style>
+  .toro-sibling { margin-top: clamp(16px, 2vw, 28px); }
   .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: clamp(32px, 5vw, 88px); align-items: start; }
   @media (max-width: 1000px) { .body { grid-template-columns: 1fr; } }
   .main { max-width: 72ch; }

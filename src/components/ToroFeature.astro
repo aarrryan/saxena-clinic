@@ -1,0 +1,113 @@
+---
+/**
+ * TORO laser platform — sibling of DekaFeature (same panel, two-column layout, label, serif heading, lede, divider,
+ * information row, quiet attribution line and actions). Content lives in src/data/toro.ts; nothing is shown that the
+ * clinic has not confirmed (see the TODOs there).
+ *
+ * Media: a machine-only still from the clinic's own TORO video. The video itself is added only once site.toroVideo is
+ * confirmed: then it plays on request (never autoplay), muted-by-choice through native controls, framed with `contain`
+ * over a softened copy of the still so the vertical footage is never cropped.
+ */
+import { Picture, getImage } from 'astro:assets';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import poster from '../assets/toro/TORO_video_frame_03s.jpg';
+import { toro } from '../data/toro';
+import { site, canShow, canShowStatus } from '../config/site';
+import { doctorBySlug, fullName } from '../data/doctors';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  headingLevel?: 'h2' | 'h3';
+  compact?: boolean;
+  /** Secondary link when no responsible consultant is confirmed: the laser page, or a call to the clinic. */
+  secondary?: 'laser-page' | 'call';
+}
+const { headingLevel = 'h2', compact = false, secondary = 'laser-page' } = Astro.props;
+const H = headingLevel;
+
+const cells = toro.cells.filter((c) => canShowStatus(c.status));
+const doctor = toro.responsibleDoctorSlug ? doctorBySlug(toro.responsibleDoctorSlug) : undefined;
+const phone = site.phones.find((p) => canShow(p));
+
+const videoOn = canShow(site.toroVideo);
+if (videoOn && !existsSync(join(process.cwd(), 'public', 'media', 'toro', toro.videoFile))) {
+  throw new Error(`site.toroVideo is enabled but public/media/toro/${toro.videoFile} is missing.`);
+}
+const videoUrl = withBase(`/media/toro/${encodeURIComponent(toro.videoFile)}`);
+const posterUrl = videoOn ? (await getImage({ src: poster, width: 720, format: 'jpg', quality: 80 })).src : '';
+---
+<section class:list={['toro', { compact }]} aria-labelledby="toro-h" data-reveal>
+  <div class="media" data-toro>
+    <Picture class="still" src={poster} alt={videoOn ? '' : toro.posterAlt} formats={['avif', 'webp']} fallbackFormat="jpg"
+             widths={[360, 540, 720]} sizes="(min-width: 900px) 34vw, 100vw" quality={80} loading="lazy" decoding="async" />
+    {videoOn && (
+      <>
+        <video class="vid" data-toro-video controls preload="metadata" playsinline poster={posterUrl}
+               aria-label="The clinic’s TORO laser video (55 seconds, with sound)" width="720" height="1280">
+          <source src={videoUrl} type="video/mp4" />
+        </video>
+        <button type="button" class="play" data-toro-play hidden aria-label="Play the clinic’s TORO laser video, 55 seconds, with sound">
+          <span class="play-ic" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M5 3l8 5-8 5z" fill="currentColor" /></svg></span>
+          <span>Watch the video</span>
+        </button>
+      </>
+    )}
+    <span class="badge glass">{toro.name} laser platform</span>
+  </div>
+
+  <div class="text">
+    <p class="eyebrow">Laser technology</p>
+    <H id="toro-h">{toro.heading}</H>
+    <p class="lede">{toro.lede}</p>
+    {cells.length > 0 && (
+      <ul class="ind" aria-label="About TORO">
+        {cells.map((c, i) => <li><span>{String(i + 1).padStart(2, '0')}</span>{c.label}</li>)}
+      </ul>
+    )}
+    <p class="small muted note">
+      {doctor ? `With ${fullName(doctor)}. ` : ''}Results vary between individuals.
+    </p>
+    <div class="actions">
+      <a class="btn" href={withBase('/contact-us/#enquiry')}>Enquire about TORO treatments <span class="arrow" aria-hidden="true">→</span></a>
+      {doctor
+        ? <a class="link-arrow" href={withBase(`/our-doctors/${doctor.slug}/`)}>{fullName(doctor)} <span aria-hidden="true">→</span></a>
+        : secondary === 'call' && phone
+          ? <a class="link-arrow" href={`tel:${phone.value.e164}`}>Call the clinic <span aria-hidden="true">→</span><span class="sr-only"> on {phone.value.display}</span></a>
+          : <a class="link-arrow" href={withBase('/laser-treatments/')}>All laser treatments <span aria-hidden="true">→</span></a>}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Mirrors DekaFeature's proportions so the two read as a pair. */
+  .toro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: center; background: var(--porcelain); border-radius: var(--r-lg); padding: clamp(20px, 3vw, 40px); border: 1px solid var(--line); }
+  @media (max-width: 860px) { .toro { grid-template-columns: 1fr; } }
+  .media { position: relative; border-radius: calc(var(--r-lg) - 10px); overflow: hidden; aspect-ratio: 4 / 4.6; background: #1d1f22; isolation: isolate; }
+  .media :global(.still), .media :global(picture) { display: block; width: 100%; height: 100%; }
+  .media :global(.still) { object-fit: cover; object-position: center 46%; transition: filter .6s var(--ease), transform .6s var(--ease); }
+  .vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+  /* enhanced: poster + play button first; the player appears once the visitor chooses to play */
+  .media.is-ready .vid { opacity: 0; pointer-events: none; }
+  .media.is-playing .vid { opacity: 1; pointer-events: auto; }
+  .media.is-playing :global(.still) { filter: blur(18px) brightness(.55); transform: scale(1.12); }
+  .media.is-playing .play, .media.is-playing .badge { display: none; }
+  .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 22px 8px 8px; border: 0; border-radius: 999px; background: rgba(250, 248, 244, .92); color: var(--ink); font: 500 .95rem/1 var(--font); cursor: pointer; box-shadow: 0 16px 40px -18px rgba(0,0,0,.6); transition: transform .35s var(--ease), background-color .35s var(--ease); }
+  .play[hidden] { display: none; }
+  .play:hover { transform: translate(-50%, -50%) scale(1.04); background: #fff; }
+  .play:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+  .play-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; padding-left: 2px; }
+  .badge { position: absolute; left: 14px; bottom: 14px; padding: 9px 14px; border-radius: 999px; font-size: .8rem; font-weight: 500; }
+  .text { display: grid; gap: 18px; padding-block: 8px; }
+  .text h2, .text h3 { font-size: var(--fs-h2); max-width: 18ch; }
+  .compact .text h2, .compact .text h3 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem); }
+  .text .lede { margin: 0; }
+  .note { margin: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .ind + .note { padding-top: 0; border-top: 0; }
+  .ind { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  @media (max-width: 560px) { .ind { grid-template-columns: 1fr; } }
+  .ind li { padding: 16px 12px 4px 0; font-weight: 500; font-size: 1.05rem; display: grid; gap: 6px; }
+  .ind span { font-size: .75rem; color: var(--champagne-ink); letter-spacing: .12em; font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+  @media (prefers-reduced-motion: reduce) { .media :global(.still), .play { transition: none; } .play:hover { transform: translate(-50%, -50%); } }
+</style>
