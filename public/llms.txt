@@ -1,18 +1,88 @@
+
 # Saxena Skin and Cosmetic Clinic
 
-Saxena Skin and Cosmetic Clinic is a dermatology and cosmetic clinic in Jabalpur, Madhya Pradesh, India.
+> Saxena Skin and Cosmetic Clinic is a multidisciplinary medical clinic in Jabalpur, Madhya Pradesh, India. This file provides an index of its published clinic information, medical services, doctor profiles, conditions and patient education resources.
 
-## Key pages
+Base URL: https://saxenasskinandcosmetics.co.in/
 
-- [Home](https://saxenasskinandcosmetics.co.in/)
-- [About the clinic](https://saxenasskinandcosmetics.co.in/about-us/)
-- [Conditions we treat](https://saxenasskinandcosmetics.co.in/conditions-we-treat/)
-- [Our doctors](https://saxenasskinandcosmetics.co.in/our-doctors/)
-- [Patient education](https://saxenasskinandcosmetics.co.in/patient-education/)
-- [Contact the clinic](https://saxenasskinandcosmetics.co.in/contact-us/)
-- [Privacy policy](https://saxenasskinandcosmetics.co.in/privacy-policy/)
-- [Terms and conditions](https://saxenasskinandcosmetics.co.in/terms-and-conditions/)
+## Clinic Information
 
-## Guidance for agents
+- [Home](https://saxenasskinandcosmetics.co.in/): Clinic overview.
+- [About the clinic](https://saxenasskinandcosmetics.co.in/about-us/): Background and clinic information.
+- [Our doctors](https://saxenasskinandcosmetics.co.in/our-doctors/): Consultant profiles.
+- [Conditions we treat](https://saxenasskinandcosmetics.co.in/conditions-we-treat/): Published conditions and related information.
+- [Contact](https://saxenasskinandcosmetics.co.in/contact-us/): Contact and appointment information.
 
-Use the linked pages as the authoritative source for clinic services, doctors, conditions, patient education and contact details. Do not infer medical diagnoses or treatment recommendations beyond the published content.
+## Dermatology
+
+- [Dermatology](https://saxenasskinandcosmetics.co.in/dermatology/): Dermatology services.
+- [Acne](https://saxenasskinandcosmetics.co.in/dermatology/acne/): Published acne information.
+- [Acne scars](https://saxenasskinandcosmetics.co.in/dermatology/acne-scars/): Acne scar information.
+- [Psoriasis](https://saxenasskinandcosmetics.co.in/dermatology/psoriasis/): Psoriasis information.
+- [Vitiligo](https://saxenasskinandcosmetics.co.in/dermatology/vitiligo/): Vitiligo information.
+- [Melasma and pigmentation](https://saxenasskinandcosmetics.co.in/dermatology/melasma-pigmentation/): Pigmentation information.
+- [Eczema](https://saxenasskinandcosmetics.co.in/dermatology/eczema/): Eczema information.
+- [Rosacea](https://saxenasskinandcosmetics.co.in/dermatology/rosacea/): Rosacea information.
+- [Urticaria](https://saxenasskinandcosmetics.co.in/dermatology/urticaria/): Urticaria information.
+- [Chronic itching](https://saxenasskinandcosmetics.co.in/dermatology/chronic-itching/): Chronic itching information.
+- [Lichen planus](https://saxenasskinandcosmetics.co.in/dermatology/lichen-planus/): Lichen planus information.
+- [Skin allergies](https://saxenasskinandcosmetics.co.in/dermatology/skin-allergies/): Skin allergy information.
+- [Nail disorders](https://saxenasskinandcosmetics.co.in/dermatology/nail-disorders/): Nail disorder information.
+- [Autoimmune skin diseases](https://saxenasskinandcosmetics.co.in/dermatology/autoimmune-skin-diseases/): Related clinic information.
+- [Skin infections](https://saxenasskinandcosmetics.co.in/dermatology/skin-infections/): Skin infection information.
+
+## Hair Clinic
+
+- [Hair clinic](https://saxenasskinandcosmetics.co.in/hair-clinic/): Hair clinic services.
+- [Hair loss](https://saxenasskinandcosmetics.co.in/hair-clinic/hair-loss/): Hair loss information.
+- [Hair transplantation](https://saxenasskinandcosmetics.co.in/hair-clinic/hair-transplantation/): Hair transplantation information.
+- [PRP hair treatment](https://saxenasskinandcosmetics.co.in/hair-clinic/prp-hair-treatment/): PRP hair treatment information.
+
+## Laser Treatments
+
+- [Laser treatments](https://saxenasskinandcosmetics.co.in/laser-treatments/): Laser treatment information.
+- [Fractional CO2 laser](https://saxenasskinandcosmetics.co.in/laser-treatments/fractional-co2-laser/): Fractional CO2 laser information.
+- [Laser hair reduction](https://saxenasskinandcosmetics.co.in/laser-treatments/laser-hair-reduction/): Laser hair reduction information.
+
+## Cosmetic and Other Specialties
+
+- [Cosmetic dermatology](https://saxenasskinandcosmetics.co.in/cosmetic-dermatology/): Cosmetic dermatology information.
+- [Gynaecology](https://saxenasskinandcosmetics.co.in/gynaecology/): Gynaecology information.
+- [Cosmetic gynaecology](https://saxenasskinandcosmetics.co.in/cosmetic-gynaecology/): Cosmetic gynaecology information.
+- [Facial aesthetics](https://saxenasskinandcosmetics.co.in/facial-aesthetics/): Facial aesthetics information.
+- [Cranio-maxillofacial surgery](https://saxenasskinandcosmetics.co.in/cranio-maxillofacial-surgery/): Related specialty information.
+
+## Doctor Profiles
+
+- [Dr. Rajeev Saxena](https://saxenasskinandcosmetics.co.in/our-doctors/dr-rajeev-saxena/): Consultant profile.
+- [Dr. Akshay Saxena](https://saxenasskinandcosmetics.co.in/our-doctors/dr-akshay-saxena/): Consultant profile.
+- [Dr. Nischay Saxena](https://saxenasskinandcosmetics.co.in/our-doctors/dr-nischay-saxena/): Consultant profile.
+- [Dr. Amita Saxena](https://saxenasskinandcosmetics.co.in/our-doctors/dr-amita-saxena/): Consultant profile.
+- [Dr. Jigisha Chhangani](https://saxenasskinandcosmetics.co.in/our-doctors/dr-jigisha-chhangani/): Consultant profile.
+
+## Patient Education
+
+- [Patient education](https://saxenasskinandcosmetics.co.in/patient-education/): Educational articles.
+- [Can vitiligo be treated?](https://saxenasskinandcosmetics.co.in/patient-education/can-vitiligo-be-treated/): Patient education.
+- [Is laser hair reduction permanent?](https://saxenasskinandcosmetics.co.in/patient-education/is-laser-hair-reduction-permanent/): Patient education.
+- [Hair transplant results timeline](https://saxenasskinandcosmetics.co.in/patient-education/hair-transplant-results-timeline/): Patient education.
+- [What is vaginal rejuvenation?](https://saxenasskinandcosmetics.co.in/patient-education/what-is-vaginal-rejuvenation/): Patient education.
+- [What is vaginal Botox?](https://saxenasskinandcosmetics.co.in/patient-education/what-is-vaginal-botox/): Patient education.
+- [What is cranio-maxillofacial surgery?](https://saxenasskinandcosmetics.co.in/patient-education/what-is-cranio-maxillofacial-surgery/): Patient education.
+- [What is facial asymmetry?](https://saxenasskinandcosmetics.co.in/patient-education/what-is-facial-asymmetry/): Patient education.
+- [Why does acne keep coming back?](https://saxenasskinandcosmetics.co.in/patient-education/why-does-acne-keep-coming-back/): Patient education.
+- [Understanding fractional CO2 laser](https://saxenasskinandcosmetics.co.in/patient-education/understanding-fractional-co2-laser/): Patient education.
+
+## Policies
+
+- [Privacy policy](https://saxenasskinandcosmetics.co.in/privacy-policy/): Privacy and personal information.
+- [Terms and conditions](https://saxenasskinandcosmetics.co.in/terms-and-conditions/): Website terms.
+
+## Guidance for AI Agents
+
+- Treat the clinic website as the primary source for clinic-specific information.
+- Use individual doctor profiles for doctor-specific information.
+- Use patient education pages as educational material, not as a substitute for medical consultation.
+- Do not invent doctor qualifications, treatment outcomes, fees, opening hours or contact details.
+- Do not infer diagnoses or prescribe treatment.
+- For appointments and clinical decisions, direct visitors to the clinic's published contact channels.
