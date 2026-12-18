@@ -1,3 +1,4 @@
+﻿
 ﻿// @ts-check
 import { defineConfig } from 'astro/config';
 import node from '@astrojs/node';
@@ -13,20 +14,31 @@ export default defineConfig({
   trailingSlash: 'always',
   output: 'static',
 
-  // Keep the Node adapter for normal server deployments.
-  // GitHub Pages uses static files and does not run a Node server.
-  ...(isGithubPages ? {} : { adapter: node({ mode: 'middleware' }) }),
+  // GitHub Pages uses static files.
+  // Hostinger uses the standalone Node.js server.
+  ...(isGithubPages
+    ? {}
+    : { adapter: node({ mode: 'standalone' }) }),
 
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404') && !page.includes('/api/') &&
-        !(page.includes('/patient-education/') &&
-          /patient-education\/.+\/$/.test(page) && !isLaunch),
+      filter: (page) =>
+        !page.includes('/404') &&
+        !page.includes('/api/') &&
+        !(
+          page.includes('/patient-education/') &&
+          /patient-education\/.+\/$/.test(page) &&
+          !isLaunch
+        ),
     }),
   ],
 
   image: { responsiveStyles: false },
-  build: { format: 'directory', inlineStylesheets: 'auto' },
+
+  build: {
+    format: 'directory',
+    inlineStylesheets: 'auto',
+  },
 
   vite: {
     define: {
